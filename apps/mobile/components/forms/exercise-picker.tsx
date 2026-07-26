@@ -114,25 +114,11 @@ export function ExercisePicker({
 
 	const sheetContent = (
 		<View className="flex-1 p-4 pt-8">
-			<View className="mb-3 flex-row items-center justify-between">
-				<View className="flex-1">
-					<TextInput
-						className="rounded-xl bg-secondary px-4 py-3 text-base text-text"
-						clearButtonMode="while-editing"
-						onChangeText={setQuery}
-						placeholder="Hledej cvik..."
-						placeholderTextColorClassName="accent-muted"
-						ref={inputRef}
-						value={query}
-					/>
-				</View>
-			</View>
-
 			<FlatList
 				className="flex-1"
 				contentContainerStyle={{ paddingBottom: 12 }}
 				data={filtered}
-				keyboardShouldPersistTaps="handled"
+				keyboardShouldPersistTaps="always"
 				keyExtractor={(item) => item._id}
 				ListEmptyComponent={() => (
 					<EmptyComponent
@@ -148,6 +134,19 @@ export function ExercisePicker({
 						}}
 					/>
 				)}
+				ListHeaderComponent={
+					<View className="mb-3">
+						<TextInput
+							className="rounded-xl bg-secondary px-4 py-3 text-base text-text"
+							clearButtonMode="while-editing"
+							onChangeText={setQuery}
+							placeholder="Hledej cvik..."
+							placeholderTextColorClassName="accent-muted"
+							ref={inputRef}
+							value={query}
+						/>
+					</View>
+				}
 				nestedScrollEnabled
 				renderItem={renderItem}
 				scrollEnabled
