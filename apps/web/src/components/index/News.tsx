@@ -23,7 +23,11 @@ const newsContent: NewsContent = {
 			sections: [
 				{
 					title: "Hlavní novinky",
-					items: ["Zlepšení designu, rychlosti a user experience webové aplikace"],
+					items: ["Zlepšení designu, rychlosti a user experience webové aplikace."],
+				},
+				{
+					title: "Mobilní aplikace",
+					items: ["Nová verze mobilní aplikace s vylepšenou stabilitou, rychlostí a bug fixy."],
 				},
 			],
 		},
