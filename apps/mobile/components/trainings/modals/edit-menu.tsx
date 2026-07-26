@@ -2,10 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { ChevronDown, ChevronUp, NotebookPen, Pencil, Plus } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
+import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
 import { api } from "../../../../../packages/convex/convex/_generated/api";
 import type { Id } from "../../../../../packages/convex/convex/_generated/dataModel";
 import AddSetModal from "./edit-menu-modals/add-set";
@@ -21,6 +22,7 @@ type EditMenuProps = {
 	isLast: boolean;
 	order: number;
 	trainingId: string;
+	initialNote: string | undefined;
 };
 
 export default function EditMenuModal({
@@ -32,20 +34,14 @@ export default function EditMenuModal({
 	isLast,
 	order,
 	trainingId,
+	initialNote,
 }: EditMenuProps) {
 	const [set, setSet] = useState(false);
 	const [edit, setEdit] = useState(false);
 	const [note, setNote] = useState(false);
 	const sheetName = `${NAMES.sheets.trainingEditMenu}-${exerciseId}`;
+	const markSheetDismissed = useControlledTrueSheet(sheetName, sheetVisible);
 	const closeSheet = () => setSheetVisible(false);
-
-	useEffect(() => {
-		if (sheetVisible) {
-			TrueSheet.present(sheetName);
-		} else {
-			TrueSheet.dismiss(sheetName);
-		}
-	}, [sheetName, sheetVisible]);
 
 	const deleteWorkoutExercise = useMutation(api.workoutExercises.deleteWorkoutExercise).withOptimisticUpdate(
 		(localStore, args) => {
@@ -146,7 +142,10 @@ export default function EditMenuModal({
 			detents={[0.6, 0.9]}
 			dimmedDetentIndex={0.1}
 			name={sheetName}
-			onDidDismiss={closeSheet}
+			onDidDismiss={() => {
+				markSheetDismissed();
+				closeSheet();
+			}}
 		>
 			<View className="px-4 pt-8 pb-4">
 				<View className="mt-1 gap-4">
@@ -218,6 +217,7 @@ export default function EditMenuModal({
 
 			<EditNoteModal
 				closeParent={closeSheet}
+				initialNote={initialNote}
 				setVisible={setNote}
 				visible={note}
 				workoutExerciseId={exerciseId}

@@ -1,3 +1,4 @@
+import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { type MutationCtx, mutation, query } from "./_generated/server";
@@ -27,6 +28,7 @@ export const getUserWorkoutSummaries = query({
 			workoutDate: v.string(),
 			filter: v.union(
 				v.object({
+					_id: v.id("filters"),
 					name: v.string(),
 					color: v.string(),
 				}),
@@ -63,12 +65,330 @@ export const getUserWorkoutSummaries = query({
 				workoutDate: workout.workoutDate,
 				filter: filter
 					? {
+							_id: filter._id,
 							name: filter.name,
 							color: filter.color,
 						}
 					: null,
 			};
 		});
+	},
+});
+
+export const getUserWorkoutPage = query({
+	args: {
+		paginationOpts: paginationOptsValidator,
+		filterId: v.optional(v.id("filters")),
+	},
+	handler: async (ctx, { paginationOpts, filterId }) => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			return {
+				page: [],
+				isDone: true,
+				continueCursor: "",
+			};
+		}
+
+		const workoutsPage = filterId
+			? await ctx.db
+					.query("workouts")
+					.withIndex("by_userId_filterId_workoutDate", (q) =>
+						q.eq("userId", user._id).eq("filterId", filterId)
+					)
+					.order("desc")
+					.paginate(paginationOpts)
+			: await ctx.db
+					.query("workouts")
+					.withIndex("by_userId_workoutDate", (q) => q.eq("userId", user._id))
+					.order("desc")
+					.paginate(paginationOpts);
+
+		return {
+			...workoutsPage,
+			page: workoutsPage.page.map((workout) => ({
+				_id: workout._id,
+				name: workout.name,
+				workoutDate: workout.workoutDate,
+				filterId: workout.filterId,
+			})),
+		};
+	},
+});
+
+export const getWorkoutDatesInRange = query({
+	args: {
+		startDate: v.string(),
+		endDate: v.string(),
+	},
+	returns: v.array(v.string()),
+	handler: async (ctx, { startDate, endDate }) => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			return [];
+		}
+
+		const workouts = await ctx.db
+			.query("workouts")
+			.withIndex("by_userId_workoutDate", (q) =>
+				q.eq("userId", user._id).gte("workoutDate", startDate).lte("workoutDate", endDate)
+			)
+			.collect();
+
+		return [...new Set(workouts.map((workout) => workout.workoutDate))];
+	},
+});
+
+export const getWorkoutsByDate = query({
+	args: {
+		workoutDate: v.string(),
+	},
+	returns: v.array(
+		v.object({
+			_id: v.id("workouts"),
+			name: v.string(),
+			workoutDate: v.string(),
+			filter: v.union(
+				v.object({
+					_id: v.id("filters"),
+					name: v.string(),
+					color: v.string(),
+				}),
+				v.null()
+			),
+		})
+	),
+	handler: async (ctx, { workoutDate }) => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			return [];
+		}
+
+		const workouts = await ctx.db
+			.query("workouts")
+			.withIndex("by_userId_workoutDate", (q) => q.eq("userId", user._id).eq("workoutDate", workoutDate))
+			.order("desc")
+			.collect();
+		const filterIds = [...new Set(workouts.map((workout) => workout.filterId))];
+		const filters = await Promise.all(filterIds.map((filterId) => ctx.db.get(filterId)));
+		const filtersById = new Map(
+			filters
+				.filter((filter): filter is NonNullable<typeof filter> => filter !== null)
+				.map((filter) => [filter._id, filter])
+		);
+
+		return workouts.map((workout) => {
+			const filter = filtersById.get(workout.filterId);
+			return {
+				_id: workout._id,
+				name: workout.name,
+				workoutDate: workout.workoutDate,
+				filter: filter
+					? {
+							_id: filter._id,
+							name: filter.name,
+							color: filter.color,
+						}
+					: null,
+			};
+		});
+	},
+});
+
+export const getCalendarData = query({
+	args: {
+		startDate: v.string(),
+		endDate: v.string(),
+		selectedDate: v.string(),
+	},
+	returns: v.object({
+		calendar: v.object({
+			startDate: v.string(),
+			endDate: v.string(),
+			workoutDates: v.array(v.string()),
+		}),
+		workouts: v.array(
+			v.object({
+				_id: v.id("workouts"),
+				name: v.string(),
+				workoutDate: v.string(),
+				filter: v.union(
+					v.object({
+						_id: v.id("filters"),
+						name: v.string(),
+						color: v.string(),
+					}),
+					v.null()
+				),
+			})
+		),
+	}),
+	handler: async (ctx, { startDate, endDate, selectedDate }) => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			return {
+				calendar: { startDate, endDate, workoutDates: [] },
+				workouts: [],
+			};
+		}
+
+		const monthWorkouts = await ctx.db
+			.query("workouts")
+			.withIndex("by_userId_workoutDate", (q) =>
+				q.eq("userId", user._id).gte("workoutDate", startDate).lte("workoutDate", endDate)
+			)
+			.collect();
+		const selectedWorkouts =
+			selectedDate >= startDate && selectedDate <= endDate
+				? monthWorkouts.filter((workout) => workout.workoutDate === selectedDate)
+				: await ctx.db
+						.query("workouts")
+						.withIndex("by_userId_workoutDate", (q) =>
+							q.eq("userId", user._id).eq("workoutDate", selectedDate)
+						)
+						.collect();
+		const filterIds = [...new Set(selectedWorkouts.map((workout) => workout.filterId))];
+		const filters = await Promise.all(filterIds.map((filterId) => ctx.db.get(filterId)));
+		const filtersById = new Map(
+			filters
+				.filter((filter): filter is NonNullable<typeof filter> => filter !== null)
+				.map((filter) => [filter._id, filter])
+		);
+
+		return {
+			calendar: {
+				startDate,
+				endDate,
+				workoutDates: [...new Set(monthWorkouts.map((workout) => workout.workoutDate))],
+			},
+			workouts: selectedWorkouts.map((workout) => {
+				const filter = filtersById.get(workout.filterId);
+				return {
+					_id: workout._id,
+					name: workout.name,
+					workoutDate: workout.workoutDate,
+					filter: filter
+						? {
+								_id: filter._id,
+								name: filter.name,
+								color: filter.color,
+							}
+						: null,
+				};
+			}),
+		};
+	},
+});
+
+export const getHomeOverview = query({
+	args: {
+		weekStart: v.string(),
+		weekEnd: v.string(),
+	},
+	returns: v.object({
+		lastWorkout: v.union(
+			v.object({
+				_id: v.id("workouts"),
+				workoutDate: v.string(),
+			}),
+			v.null()
+		),
+		currentWeek: v.object({
+			workouts: v.array(
+				v.object({
+					_id: v.id("workouts"),
+					workoutDate: v.string(),
+				})
+			),
+			workoutCount: v.number(),
+			setCount: v.number(),
+			repCount: v.number(),
+			volumeKg: v.number(),
+		}),
+	}),
+	handler: async (ctx, { weekStart, weekEnd }) => {
+		const emptyOverview = {
+			lastWorkout: null,
+			currentWeek: {
+				workouts: [],
+				workoutCount: 0,
+				setCount: 0,
+				repCount: 0,
+				volumeKg: 0,
+			},
+		};
+
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			return emptyOverview;
+		}
+
+		const [latestWorkouts, currentWeekWorkouts] = await Promise.all([
+			ctx.db
+				.query("workouts")
+				.withIndex("by_userId_workoutDate", (q) => q.eq("userId", user._id))
+				.order("desc")
+				.take(1),
+			ctx.db
+				.query("workouts")
+				.withIndex("by_userId_workoutDate", (q) =>
+					q.eq("userId", user._id).gte("workoutDate", weekStart).lte("workoutDate", weekEnd)
+				)
+				.collect(),
+		]);
+
+		const workoutExercises = (
+			await Promise.all(
+				currentWeekWorkouts.map((workout) =>
+					ctx.db
+						.query("workoutExercises")
+						.withIndex("by_workoutId", (q) => q.eq("workoutId", workout._id))
+						.collect()
+				)
+			)
+		).flat();
+
+		const setsByWorkoutExercise = await Promise.all(
+			workoutExercises.map((workoutExercise) =>
+				ctx.db
+					.query("sets")
+					.withIndex("by_workoutExerciseId", (q) => q.eq("workoutExerciseId", workoutExercise._id))
+					.collect()
+			)
+		);
+
+		let setCount = 0;
+		let repCount = 0;
+		let volumeKg = 0;
+
+		for (const sets of setsByWorkoutExercise) {
+			setCount += sets.length;
+			for (const set of sets) {
+				repCount += set.reps;
+				volumeKg += set.weight * set.reps;
+			}
+		}
+
+		const latestWorkout = latestWorkouts[0];
+
+		return {
+			lastWorkout: latestWorkout
+				? {
+						_id: latestWorkout._id,
+						workoutDate: latestWorkout.workoutDate,
+					}
+				: null,
+			currentWeek: {
+				workouts: currentWeekWorkouts.map((workout) => ({
+					_id: workout._id,
+					workoutDate: workout.workoutDate,
+				})),
+				workoutCount: currentWeekWorkouts.length,
+				setCount,
+				repCount,
+				volumeKg,
+			},
+		};
 	},
 });
 

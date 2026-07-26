@@ -2,10 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { Pencil } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
+import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
 import { api } from "../../../../../packages/convex/convex/_generated/api";
 import type { Id } from "../../../../../packages/convex/convex/_generated/dataModel";
 
@@ -19,9 +20,11 @@ type EditSetProps = {
 
 export default function EditSetModal({ visible, setVisible, setId, defaultReps, defaultWeight }: EditSetProps) {
 	const name = `${NAMES.sheets.trainingEditSet}-${setId}`;
+	const markSheetDismissed = useControlledTrueSheet(name, visible);
 	const closeSheet = () => setVisible(false);
 	const [weight, setWeight] = useState(String(defaultWeight));
 	const [reps, setReps] = useState(String(defaultReps));
+	const inputRef = useRef<TextInput>(null);
 	const editSet = useMutation(api.workoutExercises.editSet).withOptimisticUpdate((localStore, args) => {
 		const queries = localStore.getAllQueries(api.workouts.getWorkoutById);
 		for (const query of queries) {
@@ -59,14 +62,6 @@ export default function EditSetModal({ visible, setVisible, setId, defaultReps, 
 			}
 		}
 	});
-	useEffect(() => {
-		if (visible) {
-			TrueSheet.present(name);
-		} else {
-			TrueSheet.dismiss(name);
-		}
-	}, [name, visible]);
-
 	const disabled =
 		weight === "" || reps === "" || (Number(weight) === defaultWeight && Number(reps) === defaultReps);
 
@@ -87,10 +82,12 @@ export default function EditSetModal({ visible, setVisible, setId, defaultReps, 
 	};
 
 	const handleDidDismiss = () => {
+		markSheetDismissed();
 		setWeight(String(defaultWeight));
 		setReps(String(defaultReps));
 		setVisible(false);
 	};
+	const handlePresent = () => inputRef.current?.focus();
 
 	return (
 		<TrueSheet
@@ -121,6 +118,7 @@ export default function EditSetModal({ visible, setVisible, setId, defaultReps, 
 			}
 			name={name}
 			onDidDismiss={handleDidDismiss}
+			onDidPresent={handlePresent}
 		>
 			<View className="px-4 pt-8 pb-4">
 				<View className="mt-2 mb-4 flex-row items-center gap-3 self-center">
@@ -132,7 +130,6 @@ export default function EditSetModal({ visible, setVisible, setId, defaultReps, 
 					<View className="flex-1">
 						<Text className="mb-2 font-semibold text-lg text-text">Váha</Text>
 						<TextInput
-							autoFocus
 							className="h-13 rounded-xl bg-secondary px-3 py-3 text-lg text-text"
 							cursorColorClassName="accent-text"
 							keyboardType="numeric"
@@ -143,6 +140,7 @@ export default function EditSetModal({ visible, setVisible, setId, defaultReps, 
 									handleAddSet();
 								}
 							}}
+							ref={inputRef}
 							returnKeyType="done"
 							value={weight}
 						/>

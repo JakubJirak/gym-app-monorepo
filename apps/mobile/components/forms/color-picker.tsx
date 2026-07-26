@@ -2,10 +2,11 @@
 /** biome-ignore-all lint/suspicious/noArrayIndexKey: its grid */
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { Pencil } from "lucide-react-native";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { type GestureResponderEvent, type LayoutChangeEvent, Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
+import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
 
 type PickerProps = {
 	size?: number;
@@ -149,14 +150,7 @@ export default function ColorPickerBottomSheet({
 	const cellHeight = size / rows;
 
 	const close = () => setVisible(false);
-
-	useEffect(() => {
-		if (visible) {
-			TrueSheet.present(name);
-		} else {
-			TrueSheet.dismiss(name);
-		}
-	}, [name, visible]);
+	const markSheetDismissed = useControlledTrueSheet(name, visible);
 
 	const confirm = () => {
 		// biome-ignore lint/nursery/noUnusedExpressions: only once
@@ -171,7 +165,10 @@ export default function ColorPickerBottomSheet({
 			detents={[0.7]}
 			dimmedDetentIndex={0.1}
 			name={name}
-			onDidDismiss={close}
+			onDidDismiss={() => {
+				markSheetDismissed();
+				close();
+			}}
 		>
 			<View
 				className={`${className}rounded-t-2xl h-[65%] bg-darker p-4`}

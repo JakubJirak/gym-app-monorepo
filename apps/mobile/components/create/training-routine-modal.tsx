@@ -16,11 +16,7 @@ export default function TrainingRoutineModal() {
 		name: string;
 		color?: string;
 	} | null>(null);
-	const routines = useQuery(api.routines.getUserRoutines);
-	const closeSheet = () => {
-		TrueSheet.dismiss(NAMES.sheets.trainingRoutine);
-	};
-
+	const routines = useQuery(api.routines.getUserRoutineSummaries);
 	const handleSelectRoutine = async (id: string, name: string, color?: string) => {
 		setSelectedRoutine({ id, name, color });
 		await TrueSheet.dismiss(NAMES.sheets.trainingRoutine);
@@ -58,7 +54,7 @@ export default function TrainingRoutineModal() {
 									activeOpacity={0.7}
 									className="mx-auto flex flex-row items-center gap-2 rounded-xl bg-secondary px-6 py-3"
 									onPress={async () => {
-										closeSheet();
+										await TrueSheet.dismiss(NAMES.sheets.trainingRoutine);
 										await TrueSheet.dismiss(NAMES.sheets.createMenu);
 										router.push("/(auth)/(tabs)/profile/rutiny");
 									}}

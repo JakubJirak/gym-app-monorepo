@@ -1,12 +1,10 @@
-import { useQuery } from "convex/react";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import type { Dispatch, SetStateAction } from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Calendar, LocaleConfig } from "react-native-calendars";
 import { COLORS } from "@/constants/COLORS";
 import { toLocalISODateString } from "@/src/utils/date-utils";
-import { api } from "../../../../packages/convex/convex/_generated/api";
 
 type Day = {
 	dateString: string;
@@ -43,6 +41,7 @@ type StatsCalendarProps = {
 	variant?: "selectable" | "nonselectable";
 	onDatePress?: (dateString: string) => void;
 	initialDate?: string;
+	workoutDates: string[];
 };
 
 export default function StatsCalendar({
@@ -50,12 +49,11 @@ export default function StatsCalendar({
 	variant = "selectable",
 	onDatePress,
 	initialDate,
+	workoutDates,
 }: StatsCalendarProps) {
 	const TODAY = toLocalISODateString(new Date());
 	const [selected, setSelected] = useState(initialDate || TODAY);
-	const trainings = useQuery(api.workouts.getUserWorkouts);
-
-	const trainingDates = trainings?.flatMap((workout) => workout.workoutDate);
+	const trainingDateSet = useMemo(() => new Set(workoutDates), [workoutDates]);
 
 	const onDayPress = (day: Day) => {
 		if (variant === "nonselectable") {
@@ -76,7 +74,7 @@ export default function StatsCalendar({
 			{(() => {
 				const markedDates: Record<string, object> = {};
 				const accentLowOpacity = `${COLORS.accent}99`;
-				for (const date of trainingDates ?? []) {
+				for (const date of workoutDates) {
 					if (!date) {
 						continue;
 					}
@@ -134,7 +132,7 @@ export default function StatsCalendar({
 							}
 							const isSelected = variant === "selectable" && date.dateString === selected;
 							const isMarked = Boolean(markedDates[date.dateString]);
-							const isTraining = trainingDates?.includes(date.dateString);
+							const isTraining = trainingDateSet.has(date.dateString);
 							const isToday = date.dateString === TODAY;
 							let backgroundColor = COLORS.secondary;
 							if (isSelected) {

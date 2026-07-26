@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { Layers } from "lucide-react-native";
+import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
@@ -8,12 +9,17 @@ import CreateTrainingModal from "./create-training-modal";
 import TrainingRoutineModal from "./training-routine-modal";
 
 export default function MenuModal() {
+	const [createTrainingMounted, setCreateTrainingMounted] = useState(false);
+	const [routinePickerMounted, setRoutinePickerMounted] = useState(false);
+
 	const selectNewTraining = () => {
-		TrueSheet.present(NAMES.sheets.createTraining);
+		setCreateTrainingMounted(true);
+		requestAnimationFrame(() => TrueSheet.present(NAMES.sheets.createTraining));
 	};
 
 	const selectRutina = () => {
-		TrueSheet.present(NAMES.sheets.trainingRoutine);
+		setRoutinePickerMounted(true);
+		requestAnimationFrame(() => TrueSheet.present(NAMES.sheets.trainingRoutine));
 	};
 
 	return (
@@ -44,8 +50,10 @@ export default function MenuModal() {
 				</View>
 			</View>
 
-			<CreateTrainingModal />
-			<TrainingRoutineModal />
+			{createTrainingMounted ? (
+				<CreateTrainingModal onDismiss={() => setCreateTrainingMounted(false)} />
+			) : null}
+			{routinePickerMounted ? <TrainingRoutineModal /> : null}
 		</TrueSheet>
 	);
 }

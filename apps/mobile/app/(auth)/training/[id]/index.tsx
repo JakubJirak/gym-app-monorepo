@@ -1,20 +1,14 @@
-import { useQuery } from "convex/react";
-import { useLocalSearchParams } from "expo-router";
 import { NotebookPen, Share2 } from "lucide-react-native";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 import Exercise from "@/components/trainings/exercise";
 import TrainingFooter from "@/components/trainings/training-footer";
 import { COLORS } from "@/constants/COLORS";
-import { api } from "../../../../../../packages/convex/convex/_generated/api";
-import type { Id } from "../../../../../../packages/convex/convex/_generated/dataModel";
+import { TrainingContext } from "./_layout";
 
 export default function TrainingById() {
-	const { id } = useLocalSearchParams();
 	const [isEdit, setIsEdit] = useState(false);
-	const workout = useQuery(api.workouts.getWorkoutById, {
-		workoutId: id as Id<"workouts">,
-	});
+	const workout = useContext(TrainingContext);
 
 	if (!workout) {
 		return null;
@@ -63,6 +57,9 @@ export default function TrainingById() {
 							</View>
 						</>
 					)}
+					maintainVisibleContentPosition={{
+						minIndexForVisible: 0,
+					}}
 					renderItem={({ item }) =>
 						item.exercise ? (
 							<Exercise

@@ -24,9 +24,6 @@ export default function CreateFromRoutineDialog({
 }: CreateFromRoutineDialogProps) {
 	const [date, setDate] = useState(new Date());
 	const router = useRouter();
-	const closeSheet = () => {
-		TrueSheet.dismiss(NAMES.sheets.createFromRoutine);
-	};
 	const createWorkout = useMutation(api.routines.createWorkoutFromRoutine);
 	const isDisabled = !routineId;
 
@@ -42,10 +39,11 @@ export default function CreateFromRoutineDialog({
 		});
 
 		if (result?.workoutId) {
+			setDate(new Date());
+			await TrueSheet.dismiss(NAMES.sheets.createFromRoutine);
+			await TrueSheet.dismiss(NAMES.sheets.createMenu);
 			router.navigate({ pathname: "/(auth)/training/[id]", params: { id: result.workoutId } });
 		}
-
-		closeSheet();
 	};
 
 	return (

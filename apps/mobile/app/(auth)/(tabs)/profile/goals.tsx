@@ -1,4 +1,5 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
+import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "convex/react";
 import { Pencil, Plus } from "lucide-react-native";
 import { ActivityIndicator, ScrollView, TouchableOpacity, View } from "react-native";
@@ -12,38 +13,23 @@ import { NAMES } from "@/constants/NAMES";
 import { api } from "../../../../../../packages/convex/convex/_generated/api";
 
 export default function Goals() {
-	const trainings = useQuery(api.workouts.getUserWorkouts);
-	const userGoals = useQuery(api.userGoals.getUserGoals);
+	const isFocused = useIsFocused();
+	const stats = useQuery(api.powerlifting.getPowerliftingStats, isFocused ? {} : "skip");
+	const profile = useQuery(api.profile.getProfileOverview, isFocused ? {} : "skip");
 
-	const getSetsById = (id: string): number[] | undefined => {
-		if (trainings !== undefined) {
-			return trainings
-				?.flatMap((training) => training.exercises)
-				.filter((exercise) => exercise.exercise && exercise.exercise._id === id)
-				.flatMap((exercise) => exercise.sets)
-				.map((set) => Number(set.weight));
-		}
-		return [];
-	};
-
-	const maxWeight = (arr: number[]): number => {
-		if (arr.length === 0) {
-			return 0;
-		}
-		return Math.max(...arr);
-	};
-
-	const squatPR = maxWeight(getSetsById("k97fsv5mktmwx3a85nc3yf92e97sftej") ?? []);
-	const benchPR = maxWeight(getSetsById("k978awwr2wv1edjy57tmb1ncex7serqt") ?? []);
-	const deadliftPR = maxWeight(getSetsById("k971nc4hm5cfvk9rqxs86j1zqh7se6zv") ?? []);
-
-	if (trainings === undefined || userGoals === undefined) {
+	if (stats === undefined || profile === undefined) {
 		return (
 			<View className="flex-1 items-center justify-center bg-primary">
 				<ActivityIndicator color={COLORS.accent} size="large" />
 			</View>
 		);
 	}
+
+	if (!profile) {
+		return null;
+	}
+
+	const userGoals = profile.goals;
 
 	return (
 		<View className="flex-1 bg-primary">
@@ -52,8 +38,13 @@ export default function Goals() {
 			</View>
 
 			<ScrollView className="flex-1 px-3 pb-16" showsVerticalScrollIndicator={false}>
-				<PowerliftingStats benchPR={benchPR} deadliftPR={deadliftPR} squatPR={squatPR} />
-				<UserGoals benchPR={benchPR} deadliftPR={deadliftPR} squatPR={squatPR} />
+				<PowerliftingStats
+					benchPR={stats.benchPR}
+					deadliftPR={stats.deadliftPR}
+					squatPR={stats.squatPR}
+					userWeight={profile.weight?.value ?? null}
+				/>
+				<UserGoals goals={userGoals} stats={stats} />
 				<View className="h-30" />
 			</ScrollView>
 

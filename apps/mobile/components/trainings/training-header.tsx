@@ -1,6 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
-import { useQuery } from "convex/react";
 import { useRouter } from "expo-router";
 import { Pencil } from "lucide-react-native";
 import { useState } from "react";
@@ -8,14 +7,15 @@ import { Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 import ShareTrainingModal from "@/components/trainings/modals/share-training";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
-import { api } from "../../../../packages/convex/convex/_generated/api";
-import type { Id } from "../../../../packages/convex/convex/_generated/dataModel";
+import type { api } from "../../../../packages/convex/convex/_generated/api";
 import EditTrainingModal from "./modals/edit-training";
 
-export default function TrainingHeader({ text, trainingId }: { text: string; trainingId: string }) {
+type Training = NonNullable<typeof api.workouts.getWorkoutById._returnType>;
+
+export default function TrainingHeader({ text, training }: { text: string; training: Training }) {
 	const [menuVisible, setMenuVisible] = useState(false);
 	const router = useRouter();
-	const training = useQuery(api.workouts.getWorkoutById, { workoutId: trainingId as Id<"workouts"> });
+	const trainingId = training._id;
 	const shareSheetName = `${NAMES.sheets.trainingShare}-${trainingId}`;
 
 	const closeMenu = () => setMenuVisible(false);
