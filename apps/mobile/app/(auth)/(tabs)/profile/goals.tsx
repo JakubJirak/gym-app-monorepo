@@ -1,4 +1,5 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
+import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "convex/react";
 import { Pencil, Plus } from "lucide-react-native";
 import { ActivityIndicator, ScrollView, TouchableOpacity, View } from "react-native";
@@ -12,8 +13,9 @@ import { NAMES } from "@/constants/NAMES";
 import { api } from "../../../../../../packages/convex/convex/_generated/api";
 
 export default function Goals() {
-	const stats = useQuery(api.powerlifting.getPowerliftingStats);
-	const profile = useQuery(api.profile.getProfileOverview);
+	const isFocused = useIsFocused();
+	const stats = useQuery(api.powerlifting.getPowerliftingStats, isFocused ? {} : "skip");
+	const profile = useQuery(api.profile.getProfileOverview, isFocused ? {} : "skip");
 
 	if (stats === undefined || profile === undefined) {
 		return (

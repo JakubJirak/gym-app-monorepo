@@ -2,10 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { Pencil } from "lucide-react-native";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
+import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
 import { api } from "../../../../../packages/convex/convex/_generated/api";
 import type { Id } from "../../../../../packages/convex/convex/_generated/dataModel";
 
@@ -19,6 +20,7 @@ type EditSetProps = {
 
 export default function EditSetModal({ visible, setVisible, setId, defaultReps, defaultWeight }: EditSetProps) {
 	const name = `${NAMES.sheets.trainingEditSet}-${setId}`;
+	const markSheetDismissed = useControlledTrueSheet(name, visible);
 	const closeSheet = () => setVisible(false);
 	const [weight, setWeight] = useState(String(defaultWeight));
 	const [reps, setReps] = useState(String(defaultReps));
@@ -60,14 +62,6 @@ export default function EditSetModal({ visible, setVisible, setId, defaultReps, 
 			}
 		}
 	});
-	useEffect(() => {
-		if (visible) {
-			TrueSheet.present(name);
-		} else {
-			TrueSheet.dismiss(name);
-		}
-	}, [name, visible]);
-
 	const disabled =
 		weight === "" || reps === "" || (Number(weight) === defaultWeight && Number(reps) === defaultReps);
 
@@ -88,6 +82,7 @@ export default function EditSetModal({ visible, setVisible, setId, defaultReps, 
 	};
 
 	const handleDidDismiss = () => {
+		markSheetDismissed();
 		setWeight(String(defaultWeight));
 		setReps(String(defaultReps));
 		setVisible(false);

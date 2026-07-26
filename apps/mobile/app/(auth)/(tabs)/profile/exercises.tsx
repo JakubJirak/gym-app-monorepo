@@ -1,4 +1,5 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
+import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "convex/react";
 import { Plus } from "lucide-react-native";
 import { useState } from "react";
@@ -12,7 +13,8 @@ import { NAMES } from "@/constants/NAMES";
 import { api } from "../../../../../../packages/convex/convex/_generated/api";
 
 export default function Exercises() {
-	const groups = useQuery(api.exercises.getExerciseCatalogWithUsage);
+	const isFocused = useIsFocused();
+	const groups = useQuery(api.exercises.getExerciseCatalogWithUsage, isFocused ? {} : "skip");
 	type ExerciseItem = (typeof api.exercises.getExerciseCatalogWithUsage._returnType)[number]["exercises"][number];
 	const [selectedExercise, setSelectedExercise] = useState<ExerciseItem | null>(null);
 

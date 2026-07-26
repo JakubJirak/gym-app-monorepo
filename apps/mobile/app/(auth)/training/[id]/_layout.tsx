@@ -24,7 +24,9 @@ export const MaterialTopTabs = withLayoutContext<
 	MaterialTopTabNavigationEventMap
 >(Navigator);
 
-export const TrainingIdContext = createContext<string | string[] | undefined>(undefined);
+type Training = NonNullable<typeof api.workouts.getWorkoutById._returnType>;
+
+export const TrainingContext = createContext<Training | null>(null);
 
 export default function TrainingIdLayout() {
 	const { id } = useLocalSearchParams();
@@ -50,12 +52,12 @@ export default function TrainingIdLayout() {
 	return (
 		<>
 			<Stack.Screen options={{ headerShown: false }} />
-			<TrainingIdContext.Provider value={id}>
+			<TrainingContext.Provider value={workout}>
 				<View className="flex-1 bg-primary">
 					<View className="px-4">
 						<TrainingHeader
 							text={format(new Date(workout.workoutDate), "dd.MM.yyyy", { locale: cs })}
-							trainingId={id as string}
+							training={workout}
 						/>
 					</View>
 
@@ -91,7 +93,7 @@ export default function TrainingIdLayout() {
 						<MaterialTopTabs.Screen name="stats" options={{ title: "Stats" }} />
 					</MaterialTopTabs>
 				</View>
-			</TrainingIdContext.Provider>
+			</TrainingContext.Provider>
 		</>
 	);
 }

@@ -1,10 +1,11 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
-import { useMutation, useQuery } from "convex/react";
+import { useMutation } from "convex/react";
 import { NotebookPen } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
+import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
 import { api } from "../../../../../../packages/convex/convex/_generated/api";
 import type { Id } from "../../../../../../packages/convex/convex/_generated/dataModel";
 
@@ -13,17 +14,22 @@ type EditNoteProps = {
 	setVisible: (visible: boolean) => void;
 	routineExerciseId: string;
 	closeParent: () => void;
+	initialNote: string | undefined;
 };
 
-export default function EditNoteModal({ visible, setVisible, routineExerciseId, closeParent }: EditNoteProps) {
+export default function EditNoteModal({
+	visible,
+	setVisible,
+	routineExerciseId,
+	closeParent,
+	initialNote,
+}: EditNoteProps) {
 	const name = `${NAMES.sheets.routineEditNote}-${routineExerciseId}`;
+	const markSheetDismissed = useControlledTrueSheet(name, visible);
 	const closeSheet = () => {
 		setVisible(false);
 	};
-	const routineExercise = useQuery(api.routineExercises.getRoutineExerciseById, {
-		routineExerciseId: routineExerciseId as Id<"routinesExercises">,
-	});
-	const [note, setNote] = useState<string | undefined>(routineExercise?.note);
+	const [note, setNote] = useState<string | undefined>(initialNote);
 	const inputRef = useRef<TextInput>(null);
 	const editNote = useMutation(api.routineExercises.editNote).withOptimisticUpdate((localStore, args) => {
 		const queries = localStore.getAllQueries(api.routines.getRoutineById);
@@ -43,13 +49,11 @@ export default function EditNoteModal({ visible, setVisible, routineExerciseId, 
 
 	useEffect(() => {
 		if (visible) {
-			TrueSheet.present(name);
-		} else {
-			TrueSheet.dismiss(name);
+			setNote(initialNote);
 		}
-	}, [name, visible]);
+	}, [initialNote, visible]);
 
-	const disabled = note === routineExercise?.note;
+	const disabled = note === initialNote;
 
 	const handleEditNote = () => {
 		editNote({
@@ -81,7 +85,10 @@ export default function EditNoteModal({ visible, setVisible, routineExerciseId, 
 				</TouchableOpacity>
 			}
 			name={name}
-			onDidDismiss={closeSheet}
+			onDidDismiss={() => {
+				markSheetDismissed();
+				closeSheet();
+			}}
 			onDidPresent={handlePresent}
 		>
 			<View className="px-4 pt-8 pb-4">
@@ -95,7 +102,6 @@ export default function EditNoteModal({ visible, setVisible, routineExerciseId, 
 					<TextInput
 						className="h-13 rounded-xl bg-secondary px-3 py-3 text-lg text-text"
 						cursorColorClassName="accent-text"
-						defaultValue={routineExercise?.note || ""}
 						maxLength={50}
 						onChangeText={setNote}
 						onSubmitEditing={() => {

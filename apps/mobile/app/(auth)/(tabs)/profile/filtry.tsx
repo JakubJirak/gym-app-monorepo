@@ -1,4 +1,5 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
+import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "convex/react";
 import { Plus } from "lucide-react-native";
 import { useState } from "react";
@@ -12,7 +13,8 @@ import { NAMES } from "@/constants/NAMES";
 import { api } from "../../../../../../packages/convex/convex/_generated/api";
 
 export default function Filtry() {
-	const filtry = useQuery(api.filters.getFiltersWithUsage);
+	const isFocused = useIsFocused();
+	const filtry = useQuery(api.filters.getFiltersWithUsage, isFocused ? {} : "skip");
 	const [selectedFilter, setSelectedFilter] = useState<
 		(typeof api.filters.getFiltersWithUsage._returnType)[number] | null
 	>(null);

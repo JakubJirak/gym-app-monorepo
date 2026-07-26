@@ -1,11 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { ExercisePicker } from "@/components/forms/exercise-picker";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
+import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
 import { api } from "../../../../../packages/convex/convex/_generated/api";
 import type { Id } from "../../../../../packages/convex/convex/_generated/dataModel";
 
@@ -19,15 +20,8 @@ type AddExerciseProps = {
 export default function AddExerciseModal({ sheetVisible, setSheetVisible, trainingId, exercises }: AddExerciseProps) {
 	const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
 	const name = `${NAMES.sheets.trainingAddExercise}-${trainingId}`;
+	const markSheetDismissed = useControlledTrueSheet(name, sheetVisible);
 	const closeSheet = () => setSheetVisible(false);
-
-	useEffect(() => {
-		if (sheetVisible) {
-			TrueSheet.present(name);
-		} else {
-			TrueSheet.dismiss(name);
-		}
-	}, [name, sheetVisible]);
 	const addExercise = useMutation(api.workoutExercises.addWorkoutExercise).withOptimisticUpdate(
 		(localStore, args) => {
 			const queries = localStore.getAllQueries(api.workouts.getWorkoutById);
@@ -97,7 +91,10 @@ export default function AddExerciseModal({ sheetVisible, setSheetVisible, traini
 				</TouchableOpacity>
 			}
 			name={name}
-			onDidDismiss={closeSheet}
+			onDidDismiss={() => {
+				markSheetDismissed();
+				closeSheet();
+			}}
 		>
 			<View className="px-4 pt-8 pb-4">
 				<View className="mt-2 mb-4 flex-row items-center gap-2 self-center">

@@ -12,10 +12,7 @@ import type { Id } from "../../../../packages/convex/convex/_generated/dataModel
 import DatePicker from "../forms/date-picker";
 import FilterDropdown from "../forms/filters-dropdown";
 
-export default function CreateTrainingModal() {
-	const closeSheet = async () => {
-		await TrueSheet.dismiss(NAMES.sheets.createTraining);
-	};
+export default function CreateTrainingModal({ onDismiss }: { onDismiss: () => void }) {
 	const [filterId, setFilterId] = useState<string | undefined>(undefined);
 	const [date, setDate] = useState(new Date());
 	const createWorkout = useMutation(api.workouts.createWorkout);
@@ -31,10 +28,10 @@ export default function CreateTrainingModal() {
 				filterId: filterId as Id<"filters">,
 			});
 			if (workoutId) {
-				TrueSheet.dismiss(NAMES.sheets.createMenu);
-				await closeSheet();
 				setFilterId(undefined);
 				setDate(new Date());
+				await TrueSheet.dismiss(NAMES.sheets.createTraining);
+				await TrueSheet.dismiss(NAMES.sheets.createMenu);
 				router.navigate({ pathname: "/(auth)/training/[id]", params: { id: workoutId.workoutId } });
 			}
 		}
@@ -60,6 +57,7 @@ export default function CreateTrainingModal() {
 			}
 			footerStyle={{ paddingHorizontal: 16 }}
 			name={NAMES.sheets.createTraining}
+			onDidDismiss={onDismiss}
 		>
 			<View className="px-4 pt-8 pb-2">
 				<View className="mt-2 mb-4 flex-row items-center gap-3 self-center">

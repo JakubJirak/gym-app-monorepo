@@ -1,3 +1,4 @@
+import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "convex/react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import EmptyTrainings from "@/components/home/empty-trainings";
@@ -11,6 +12,7 @@ import { toLocalISODateString } from "@/src/utils/date-utils";
 import { api } from "../../../../../packages/convex/convex/_generated/api";
 
 export default function Index() {
+	const isFocused = useIsFocused();
 	const today = new Date();
 	const currentDay = today.getDay();
 	const mondayOffset = currentDay === 0 ? -6 : 1 - currentDay;
@@ -19,11 +21,16 @@ export default function Index() {
 	const sunday = new Date(monday);
 	sunday.setDate(monday.getDate() + 6);
 
-	const homeOverview = useQuery(api.workouts.getHomeOverview, {
-		weekStart: toLocalISODateString(monday),
-		weekEnd: toLocalISODateString(sunday),
-	});
-	const tips = useQuery(api.tips.getTips);
+	const homeOverview = useQuery(
+		api.workouts.getHomeOverview,
+		isFocused
+			? {
+					weekStart: toLocalISODateString(monday),
+					weekEnd: toLocalISODateString(sunday),
+				}
+			: "skip"
+	);
+	const tips = useQuery(api.tips.getTips, isFocused ? {} : "skip");
 
 	if (homeOverview === undefined || tips === undefined) {
 		return (

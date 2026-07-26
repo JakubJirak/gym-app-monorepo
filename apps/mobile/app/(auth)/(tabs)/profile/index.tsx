@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "convex/react";
 import { useRouter } from "expo-router";
 import { Weight } from "lucide-react-native";
@@ -9,7 +10,8 @@ import { COLORS } from "@/constants/COLORS";
 import { api } from "../../../../../../packages/convex/convex/_generated/api";
 
 export default function Profile() {
-	const overview = useQuery(api.profile.getMobileProfileOverview);
+	const isFocused = useIsFocused();
+	const overview = useQuery(api.profile.getMobileProfileOverview, isFocused ? {} : "skip");
 	const router = useRouter();
 
 	if (overview === undefined) {

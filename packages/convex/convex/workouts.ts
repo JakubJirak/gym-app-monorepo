@@ -28,6 +28,7 @@ export const getUserWorkoutSummaries = query({
 			workoutDate: v.string(),
 			filter: v.union(
 				v.object({
+					_id: v.id("filters"),
 					name: v.string(),
 					color: v.string(),
 				}),
@@ -64,6 +65,7 @@ export const getUserWorkoutSummaries = query({
 				workoutDate: workout.workoutDate,
 				filter: filter
 					? {
+							_id: filter._id,
 							name: filter.name,
 							color: filter.color,
 						}

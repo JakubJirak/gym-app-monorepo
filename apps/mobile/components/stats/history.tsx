@@ -1,3 +1,4 @@
+import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
@@ -14,10 +15,11 @@ type HistoryProps = {
 };
 
 export default function History({ initialExerciseId }: HistoryProps) {
+	const isFocused = useIsFocused();
 	const [selectedId, setSelectedId] = useState<string | undefined>(initialExerciseId);
 	const history = useQuery(
 		api.stats.getExerciseHistoryDetails,
-		selectedId ? { exerciseId: selectedId as Id<"exercises"> } : "skip"
+		selectedId && isFocused ? { exerciseId: selectedId as Id<"exercises"> } : "skip"
 	);
 
 	useEffect(() => {
@@ -51,9 +53,9 @@ export default function History({ initialExerciseId }: HistoryProps) {
 						</View>
 					)}
 					ListHeaderComponent={
-						selectedId && history && historyEntries.length > 0 ? (
+						selectedId && historyEntries.length > 0 ? (
 							<View className="-mx-4 mb-2">
-								<HistoryGraph historyPoints={history.chart} />
+								<HistoryGraph historyPoints={history?.chart ?? []} />
 							</View>
 						) : null
 					}

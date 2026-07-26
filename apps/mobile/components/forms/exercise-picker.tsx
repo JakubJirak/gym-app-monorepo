@@ -1,10 +1,11 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useQuery } from "convex/react";
 import { Check, ChevronDown, Plus } from "lucide-react-native";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { FlatList, type ListRenderItem, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
+import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
 import { api } from "../../../../packages/convex/convex/_generated/api";
 import AddNewExerciseModal from "../exercises/add-new-exercise";
 
@@ -59,7 +60,6 @@ export function ExercisePicker({
 }: ExercisePickerProps) {
 	const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
 	const [internalModalVisible, setInternalModalVisible] = useState(false);
-	const [isPresented, setIsPresented] = useState(false);
 	const modalVisible = standalone && visible !== undefined ? visible : internalModalVisible;
 	const setModalVisible = standalone && setVisible !== undefined ? setVisible : setInternalModalVisible;
 	const pickerSheetName = sheetName ?? NAMES.sheets.exercisePicker;
@@ -67,20 +67,10 @@ export function ExercisePicker({
 	const [query, setQuery] = useState("");
 	const inputRef = useRef<TextInput>(null);
 	const exercises = useQuery(api.exercises.getExerciseSummaries);
+	const markSheetDismissed = useControlledTrueSheet(pickerSheetName, modalVisible);
 
 	const chosenId = standalone ? null : (selectedId ?? internalSelectedId);
 	const chosenExercise = useMemo(() => exercises?.find((e) => e._id === chosenId) ?? null, [exercises, chosenId]);
-
-	useEffect(() => {
-		if (modalVisible && !isPresented) {
-			TrueSheet.present(pickerSheetName).catch(() => null);
-			setIsPresented(true);
-		}
-		if (!modalVisible && isPresented) {
-			TrueSheet.dismiss(pickerSheetName).catch(() => null);
-			setIsPresented(false);
-		}
-	}, [isPresented, modalVisible, pickerSheetName]);
 
 	const filtered = useMemo(() => {
 		const q = query.trim().toLowerCase();
@@ -100,13 +90,11 @@ export function ExercisePicker({
 	}
 
 	const closeModal = () => {
-		TrueSheet.dismiss(pickerSheetName).catch(() => null);
-		setIsPresented(false);
 		setModalVisible(false);
 	};
 
 	const handleDidDismiss = () => {
-		setIsPresented(false);
+		markSheetDismissed();
 		setModalVisible(false);
 	};
 	const handlePresent = () => inputRef.current?.focus();
@@ -192,8 +180,6 @@ export function ExercisePicker({
 				className="w-full flex-row items-center justify-between rounded-lg bg-secondary px-4 py-3"
 				onPress={() => {
 					setModalVisible(true);
-					TrueSheet.present(pickerSheetName).catch(() => null);
-					setIsPresented(true);
 				}}
 			>
 				<View>

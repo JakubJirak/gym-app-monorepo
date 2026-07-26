@@ -126,6 +126,7 @@ export default function Exercise({
 			/>
 			<EditMenuModal
 				exerciseId={_id}
+				initialNote={note}
 				isFirst={order === 0}
 				isLast={order === exercisesLength - 1}
 				order={order}

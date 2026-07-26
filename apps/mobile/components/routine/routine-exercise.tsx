@@ -62,6 +62,7 @@ export default function RoutineExercise({
 			{note && <Text className="mt-2 text-muted">{note}</Text>}
 			<RoutineMenuModal
 				exerciseId={_id}
+				initialNote={note}
 				isFirst={order === 0}
 				isLast={order === exercisesLength - 1}
 				order={order}

@@ -1,12 +1,10 @@
-import { useQuery } from "convex/react";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import type { Dispatch, SetStateAction } from "react";
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Calendar, LocaleConfig } from "react-native-calendars";
 import { COLORS } from "@/constants/COLORS";
-import { getMonthDateRange, toLocalISODateString } from "@/src/utils/date-utils";
-import { api } from "../../../../packages/convex/convex/_generated/api";
+import { toLocalISODateString } from "@/src/utils/date-utils";
 
 type Day = {
 	dateString: string;
@@ -43,12 +41,7 @@ type StatsCalendarProps = {
 	variant?: "selectable" | "nonselectable";
 	onDatePress?: (dateString: string) => void;
 	initialDate?: string;
-	prefetchedMonth?: {
-		startDate: string;
-		endDate: string;
-		workoutDates: string[];
-	};
-	onMonthRangeChange?: (range: { startDate: string; endDate: string }) => void;
+	workoutDates: string[];
 };
 
 export default function StatsCalendar({
@@ -56,21 +49,11 @@ export default function StatsCalendar({
 	variant = "selectable",
 	onDatePress,
 	initialDate,
-	prefetchedMonth,
-	onMonthRangeChange,
+	workoutDates,
 }: StatsCalendarProps) {
 	const TODAY = toLocalISODateString(new Date());
 	const [selected, setSelected] = useState(initialDate || TODAY);
-	const [visibleMonth, setVisibleMonth] = useState((initialDate || TODAY).slice(0, 7));
-	const monthRange = getMonthDateRange(visibleMonth);
-	const canUsePrefetchedMonth =
-		prefetchedMonth?.startDate === monthRange.startDate && prefetchedMonth.endDate === monthRange.endDate;
-	const queriedTrainingDates = useQuery(
-		api.workouts.getWorkoutDatesInRange,
-		canUsePrefetchedMonth ? "skip" : monthRange
-	);
-	const trainingDates = canUsePrefetchedMonth ? prefetchedMonth.workoutDates : queriedTrainingDates;
-	const trainingDateSet = useMemo(() => new Set(trainingDates ?? []), [trainingDates]);
+	const trainingDateSet = useMemo(() => new Set(workoutDates), [workoutDates]);
 
 	const onDayPress = (day: Day) => {
 		if (variant === "nonselectable") {
@@ -91,7 +74,7 @@ export default function StatsCalendar({
 			{(() => {
 				const markedDates: Record<string, object> = {};
 				const accentLowOpacity = `${COLORS.accent}99`;
-				for (const date of trainingDates ?? []) {
+				for (const date of workoutDates) {
 					if (!date) {
 						continue;
 					}
@@ -207,11 +190,6 @@ export default function StatsCalendar({
 						markedDates={markedDates}
 						markingType={"custom"}
 						onDayPress={onDayPress}
-						onMonthChange={(month) => {
-							const monthKey = `${month.year}-${String(month.month).padStart(2, "0")}`;
-							setVisibleMonth(monthKey);
-							onMonthRangeChange?.(getMonthDateRange(monthKey));
-						}}
 						renderArrow={(direction) =>
 							direction === "left" ? (
 								<ChevronLeft color="white" size={24} />

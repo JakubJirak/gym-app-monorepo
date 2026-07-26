@@ -2,10 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { ChevronDown, ChevronUp, NotebookPen, Pencil } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
+import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
 import { api } from "../../../../../packages/convex/convex/_generated/api";
 import type { Id } from "../../../../../packages/convex/convex/_generated/dataModel";
 import EditExerciseModal from "./edit-menu-modals/edit-exercise";
@@ -19,6 +20,7 @@ type RoutineMenuProps = {
 	isLast: boolean;
 	order: number;
 	routineId: string;
+	initialNote: string | undefined;
 };
 
 export default function RoutineMenuModal({
@@ -29,19 +31,13 @@ export default function RoutineMenuModal({
 	isLast,
 	order,
 	routineId,
+	initialNote,
 }: RoutineMenuProps) {
 	const [edit, setEdit] = useState(false);
 	const [note, setNote] = useState(false);
 	const sheetName = `${NAMES.sheets.routineMenu}-${exerciseId}`;
+	const markSheetDismissed = useControlledTrueSheet(sheetName, sheetVisible);
 	const closeSheet = () => setSheetVisible(false);
-
-	useEffect(() => {
-		if (sheetVisible) {
-			TrueSheet.present(sheetName);
-		} else {
-			TrueSheet.dismiss(sheetName);
-		}
-	}, [sheetName, sheetVisible]);
 
 	const deleteRoutineExercise = useMutation(api.routineExercises.deleteRoutineExercise).withOptimisticUpdate(
 		(localStore, args) => {
@@ -142,7 +138,10 @@ export default function RoutineMenuModal({
 			detents={[0.6, 0.7]}
 			dimmedDetentIndex={0.1}
 			name={sheetName}
-			onDidDismiss={closeSheet}
+			onDidDismiss={() => {
+				markSheetDismissed();
+				closeSheet();
+			}}
 		>
 			<View className="px-4 pt-8 pb-4">
 				<View className="mt-1 gap-4">
@@ -201,6 +200,7 @@ export default function RoutineMenuModal({
 
 			<EditNoteModal
 				closeParent={closeSheet}
+				initialNote={initialNote}
 				routineExerciseId={exerciseId}
 				setVisible={setNote}
 				visible={note}

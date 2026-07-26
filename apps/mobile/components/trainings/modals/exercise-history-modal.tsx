@@ -1,9 +1,9 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useQuery } from "convex/react";
-import { useEffect } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
+import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
 import { formatDate } from "@/src/utils/date-utils";
 import { api } from "../../../../../packages/convex/convex/_generated/api";
 import type { Id } from "../../../../../packages/convex/convex/_generated/dataModel";
@@ -34,16 +34,9 @@ export default function ExerciseHistoryModal({
 			: "skip"
 	);
 	const name = `${NAMES.sheets.exerciseHistory}-${exerciseId}`;
+	const markSheetDismissed = useControlledTrueSheet(name, visible);
 
 	const closeModal = () => setVisible(false);
-
-	useEffect(() => {
-		if (visible) {
-			TrueSheet.present(name);
-		} else {
-			TrueSheet.dismiss(name);
-		}
-	}, [name, visible]);
 
 	return (
 		<TrueSheet
@@ -52,7 +45,10 @@ export default function ExerciseHistoryModal({
 			detents={[0.6, 0.9]}
 			dimmedDetentIndex={0.1}
 			name={name}
-			onDidDismiss={closeModal}
+			onDidDismiss={() => {
+				markSheetDismissed();
+				closeModal();
+			}}
 			scrollable
 		>
 			<View className="flex-1 px-4 pt-8 pb-4">
