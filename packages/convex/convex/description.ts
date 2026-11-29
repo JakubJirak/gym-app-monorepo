@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { rateLimiter } from "./rateLimit";
+import { validateLegacyDescription } from "./validation";
 
 export const getUserDescription = query({
 	args: {},
@@ -30,7 +31,7 @@ export const addUserDescription = mutation({
 	args: {
 		description: v.string(),
 	},
-	handler: async (ctx, { description }) => {
+	handler: async (ctx, args) => {
 		const user = await authComponent.getAuthUser(ctx);
 		if (!user) {
 			throw new Error("Unauthorized");
@@ -39,6 +40,18 @@ export const addUserDescription = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "updateDescription", { key: userId, throws: true });
+
+		const description = validateLegacyDescription(args.description);
+
+		// Upsert: a user has at most one description row.
+		const existing = await ctx.db
+			.query("userDescription")
+			.withIndex("by_userId", (q) => q.eq("userId", userId))
+			.first();
+		if (existing) {
+			await ctx.db.patch(existing._id, { description });
+			return;
+		}
 
 		await ctx.db.insert("userDescription", {
 			description,
@@ -69,7 +82,7 @@ export const editUserDescription = mutation({
 		}
 
 		await ctx.db.patch(args.descriptionId, {
-			description: args.description,
+			description: validateLegacyDescription(args.description),
 		});
 	},
 });

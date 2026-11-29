@@ -3,6 +3,7 @@ import type { Id } from "./_generated/dataModel";
 import { type MutationCtx, mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { rateLimiter } from "./rateLimit";
+import { assertName, assertWorkoutDate } from "./validation";
 
 async function assertOwnedFilter(ctx: MutationCtx, filterId: Id<"filters">, userId: string) {
 	const filter = await ctx.db.get(filterId);
@@ -322,6 +323,7 @@ export const addRoutine = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "addRoutine", { key: userId, throws: true });
+		assertName(args.name, "Název rutiny");
 		await assertOwnedFilter(ctx, args.filterId, userId);
 
 		const id = await ctx.db.insert("routines", {
@@ -384,6 +386,7 @@ export const editRoutine = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "updateRoutine", { key: userId, throws: true });
+		assertName(args.name, "Název rutiny");
 
 		const routine = await ctx.db.get(args.routineId);
 		if (!routine) {
@@ -414,6 +417,12 @@ export const createWorkoutFromRoutine = mutation({
 		}
 		const userId = user._id;
 
+		await rateLimiter.limit(ctx, "addWorkout", { key: userId, throws: true });
+
+		const name = args.name.trim();
+		assertName(name, "Název tréninku");
+		assertWorkoutDate(args.workoutDate);
+
 		// Get the routine with its filter
 		const routine = await ctx.db.get(args.routineId);
 		if (!routine || routine.userId !== userId) {
@@ -423,7 +432,7 @@ export const createWorkoutFromRoutine = mutation({
 		// Create the workout
 		const workoutId = await ctx.db.insert("workouts", {
 			userId,
-			name: args.name,
+			name,
 			workoutDate: args.workoutDate,
 			filterId: routine.filterId,
 			isShared: false,

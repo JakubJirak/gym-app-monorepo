@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { rateLimiter } from "./rateLimit";
+import { validateLegacyNumberString } from "./validation";
 
 export const getUserWeight = query({
 	args: {},
@@ -40,10 +41,19 @@ export const addUserWeight = mutation({
 		// Rate limiting
 		await rateLimiter.limit(ctx, "addUserWeight", { key: userId, throws: true });
 
-		await ctx.db.insert("userWeights", {
-			userId,
-			weight: args.weight,
-		});
+		const weight = validateLegacyNumberString(args.weight, "Weight");
+
+		// Upsert: a user has at most one weight row.
+		const existing = await ctx.db
+			.query("userWeights")
+			.withIndex("by_userId", (q) => q.eq("userId", userId))
+			.first();
+		if (existing) {
+			await ctx.db.patch(existing._id, { weight });
+			return "Weight updated successfully";
+		}
+
+		await ctx.db.insert("userWeights", { userId, weight });
 
 		return "Weight added successfully";
 	},
@@ -73,7 +83,7 @@ export const updateUserWeight = mutation({
 		}
 
 		await ctx.db.patch(args.weightId, {
-			weight: args.changeWeight,
+			weight: validateLegacyNumberString(args.changeWeight, "Weight"),
 		});
 
 		return "Weight updated successfully";

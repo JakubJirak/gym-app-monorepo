@@ -1,7 +1,8 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { rateLimiter } from "./rateLimit";
+import { assertColor, assertName } from "./validation";
 
 export const getAllFilters = query({
 	args: {},
@@ -42,6 +43,8 @@ export const addFilter = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "addFilter", { key: userId, throws: true });
+		assertName(name, "Název kategorie");
+		assertColor(color);
 
 		await ctx.db.insert("filters", {
 			name,
@@ -67,6 +70,8 @@ export const editFilter = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "updateFilter", { key: userId, throws: true });
+		assertName(name, "Název kategorie");
+		assertColor(color);
 
 		const filter = await ctx.db.get(filterId);
 		if (!filter) {
@@ -106,6 +111,23 @@ export const deleteFilter = mutation({
 
 		if (filter.userId !== userId) {
 			throw new Error("Cannot delete default filter");
+		}
+
+		// Workouts and routines require a filter, so a filter still in use can't be deleted.
+		const usedInWorkout = await ctx.db
+			.query("workouts")
+			.withIndex("by_filterId", (q) => q.eq("filterId", filterId))
+			.first();
+		if (usedInWorkout) {
+			throw new ConvexError("Kategorii nelze smazat, protože je použitá v tréninku.");
+		}
+		const routines = await ctx.db
+			.query("routines")
+			.withIndex("by_userId", (q) => q.eq("userId", userId))
+			.collect();
+		const usedInRoutine = routines.find((routine) => routine.filterId === filterId);
+		if (usedInRoutine) {
+			throw new ConvexError(`Kategorii nelze smazat, protože je použitá v rutině „${usedInRoutine.name}“.`);
 		}
 
 		await ctx.db.delete(filterId);

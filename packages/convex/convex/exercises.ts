@@ -1,7 +1,44 @@
-import { v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { ConvexError, v } from "convex/values";
+import type { Id } from "./_generated/dataModel";
+import { type MutationCtx, mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { rateLimiter } from "./rateLimit";
+import { assertName } from "./validation";
+
+/**
+ * Removes an exercise from all of the user's routines and renumbers the remaining exercises,
+ * because moveUp/moveDown in routineExercises.ts rely on a gapless `order` (0, 1, 2, ...).
+ */
+async function removeExerciseFromRoutines(ctx: MutationCtx, userId: string, exerciseId: Id<"exercises">) {
+	const routines = await ctx.db
+		.query("routines")
+		.withIndex("by_userId", (q) => q.eq("userId", userId))
+		.collect();
+
+	for (const routine of routines) {
+		const routineExercises = await ctx.db
+			.query("routinesExercises")
+			.withIndex("by_routineId", (q) => q.eq("routineId", routine._id))
+			.collect();
+		if (!routineExercises.some((re) => re.exerciseId === exerciseId)) {
+			continue;
+		}
+
+		const remaining = routineExercises
+			.sort((a, b) => a.order - b.order)
+			.filter((re) => re.exerciseId !== exerciseId);
+		for (const re of routineExercises) {
+			if (re.exerciseId === exerciseId) {
+				await ctx.db.delete(re._id);
+			}
+		}
+		for (const [index, re] of remaining.entries()) {
+			if (re.order !== index) {
+				await ctx.db.patch(re._id, { order: index });
+			}
+		}
+	}
+}
 
 export const getAllExercises = query({
 	args: {},
@@ -110,6 +147,7 @@ export const addExercise = mutation({
 		const userId = user._id;
 
 		await rateLimiter.limit(ctx, "addExercise", { key: userId, throws: true });
+		assertName(args.name, "Název cviku");
 
 		const exerciseId = await ctx.db.insert("exercises", {
 			userId,
@@ -133,6 +171,7 @@ export const editExercise = mutation({
 		const userId = user._id;
 
 		await rateLimiter.limit(ctx, "updateExercise", { key: userId, throws: true });
+		assertName(args.name, "Název cviku");
 
 		const ex = await ctx.db.get(args.exerciseId);
 		if (!ex) {
@@ -172,6 +211,16 @@ export const deleteExercise = mutation({
 			throw new Error("Cannot delete default exercise");
 		}
 
+		// Workout history must stay intact, so an exercise used in a workout can't be deleted.
+		const usedInWorkout = await ctx.db
+			.query("workoutExercises")
+			.withIndex("by_exerciseId", (q) => q.eq("exerciseId", args.exerciseId))
+			.first();
+		if (usedInWorkout) {
+			throw new ConvexError("Cvik nelze smazat, protože je použitý v tréninku.");
+		}
+
+		await removeExerciseFromRoutines(ctx, userId, args.exerciseId);
 		await ctx.db.delete(args.exerciseId);
 	},
 });

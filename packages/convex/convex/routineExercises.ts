@@ -3,6 +3,7 @@ import type { Id } from "./_generated/dataModel";
 import { type MutationCtx, mutation, type QueryCtx, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { rateLimiter } from "./rateLimit";
+import { assertNote, assertOrder } from "./validation";
 
 type DatabaseCtx = QueryCtx | MutationCtx;
 
@@ -72,6 +73,8 @@ export const addRoutineExercise = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "addRoutineExercise", { key: userId, throws: true });
+		assertNote(args.note);
+		assertOrder(args.order);
 		await Promise.all([
 			getOwnedRoutine(ctx, args.routineId, userId),
 			assertExerciseAvailable(ctx, args.exerciseId, userId),
@@ -125,6 +128,7 @@ export const editNote = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "updateRoutineExercise", { key: userId, throws: true });
+		assertNote(args.note);
 		await getOwnedRoutineExercise(ctx, args.routineExerciseId, userId);
 
 		await ctx.db.patch(args.routineExerciseId, {
@@ -178,6 +182,7 @@ export const moveUp = mutation({
 		if (!user) {
 			throw new Error("Unauthorized");
 		}
+		await rateLimiter.limit(ctx, "reorderExercise", { key: user._id, throws: true });
 		const routineExercise = await getOwnedRoutineExercise(ctx, args.routineExerciseId, user._id);
 
 		if (routineExercise.order === 0) {
@@ -211,6 +216,7 @@ export const moveDown = mutation({
 		if (!user) {
 			throw new Error("Unauthorized");
 		}
+		await rateLimiter.limit(ctx, "reorderExercise", { key: user._id, throws: true });
 		const routineExercise = await getOwnedRoutineExercise(ctx, args.routineExerciseId, user._id);
 
 		const routineExercises = await ctx.db

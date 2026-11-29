@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "convex": {
+      "command": "bunx",
+      "args": [
+        "-y",
+        "convex@latest",
+        "mcp",
+        "start",
+        "--project-dir",
+        "./packages/convex",
+        "--disable-tools",
+        "envSet,envRemove"
+      ]
+    },
+    "shadcn": {
+      "command": "bunx",
+      "args": ["shadcn@latest", "mcp"]
+    },
+    "expo": {
+      "type": "http",
+      "url": "https://mcp.expo.dev/mcp"
+    }
+  }
+}

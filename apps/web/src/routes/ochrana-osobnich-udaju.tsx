@@ -97,8 +97,9 @@ function PrivacyPolicy() {
 			<LegalSection heading="4. Sdílení tréninků">
 				<p>
 					Pokud se rozhodnete trénink sdílet, vytvoří se veřejný odkaz. Kdokoli s tímto odkazem (i bez
-					přihlášení) uvidí obsah tréninku a vaše jméno jako autora. Sdílení je zcela dobrovolné
-					a v aplikaci ho můžete kdykoli vypnout.
+					přihlášení) uvidí obsah tréninku, tedy datum, kategorii, cviky, série (váhu a počet
+					opakování) a poznámky k cvikům, a také vaše jméno jako autora. Váš e-mail ani jiné tréninky
+					se nezobrazují. Sdílení je zcela dobrovolné a v aplikaci ho můžete kdykoli vypnout.
 				</p>
 			</LegalSection>
 
@@ -142,7 +143,14 @@ function PrivacyPolicy() {
 					</li>
 					<li>
 						Odeslané e-maily (adresa příjemce a obsah e-mailu) uchováváme 7 dní, poté se automaticky
-						mažou. Odkazy v nich (změna hesla, ověření e-mailu) přestávají platit po 1 hodině.
+						mažou. To platí i po smazání účtu, takže e-maily odeslané těsně před smazáním mohou
+						být uloženy ještě nejvýše 7 dní. Odkazy v nich (změna hesla, ověření e-mailu) přestávají
+						platit po 1 hodině.
+					</li>
+					<li>
+						Kvůli ochraně před zneužitím evidujeme počet nedávných požadavků (např. odeslaných
+						e-mailů). Ukládáme k tomu jen identifikátor účtu nebo otisk (hash) e-mailové adresy,
+						nikoli adresu samotnou. Tyto záznamy slouží pouze k omezení počtu požadavků.
 					</li>
 					<li>Korespondenci s vámi uchováváme po dobu nezbytnou k vyřízení dotazu či žádosti.</li>
 				</LegalList>

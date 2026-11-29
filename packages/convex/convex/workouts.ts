@@ -4,6 +4,7 @@ import type { Id } from "./_generated/dataModel";
 import { type MutationCtx, mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { rateLimiter } from "./rateLimit";
+import { assertName, assertWorkoutDate, assertWorkoutExercises } from "./validation";
 
 async function assertOwnedFilter(ctx: MutationCtx, filterId: Id<"filters">, userId: string) {
 	const filter = await ctx.db.get(filterId);
@@ -594,6 +595,10 @@ export const getWorkoutById = query({
 	},
 });
 
+// Anonymous endpoint: cap reads so one request can't scan an arbitrarily large workout.
+// Queries can't consume rate-limit tokens (read-only), so this bound is the protection here.
+const SHARED_READ_LIMIT = 100;
+
 export const getSharedWorkoutById = query({
 	args: {
 		workoutId: v.string(),
@@ -623,7 +628,7 @@ export const getSharedWorkoutById = query({
 		const workoutExercises = await ctx.db
 			.query("workoutExercises")
 			.withIndex("by_workoutId", (q) => q.eq("workoutId", workoutId))
-			.collect();
+			.take(SHARED_READ_LIMIT);
 
 		const sortedExercises = workoutExercises.sort((a, b) => a.order - b.order);
 
@@ -634,7 +639,7 @@ export const getSharedWorkoutById = query({
 					ctx.db
 						.query("sets")
 						.withIndex("by_workoutExerciseId", (q) => q.eq("workoutExerciseId", we._id))
-						.collect()
+						.take(SHARED_READ_LIMIT)
 				)
 			),
 		]);
@@ -655,17 +660,18 @@ export const getSharedWorkoutById = query({
 			const sets = allSets[index];
 			const sortedSets = sets.sort((a, b) => a.order - b.order);
 
+			// Public payload: never spread documents here, they carry the author's userId.
 			return {
 				_id: we._id,
 				exercise: exercise
 					? {
-							...exercise,
+							_id: exercise._id,
+							name: exercise.name,
 							muscleGroup: muscleGroupMap.get(exercise.muscleGroupId) || null,
 						}
 					: null,
 				note: we.note,
 				order: we.order,
-				workoutId: we.workoutId,
 				sets: sortedSets.map((set) => ({
 					_id: set._id,
 					reps: set.reps,
@@ -683,7 +689,6 @@ export const getSharedWorkoutById = query({
 			authorName,
 			filter: filter
 				? {
-						_id: filter._id,
 						name: filter.name,
 						color: filter.color,
 					}
@@ -725,6 +730,8 @@ export const createWorkout = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "addWorkout", { key: userId, throws: true });
+		assertWorkoutDate(args.workoutDate);
+		assertWorkoutExercises(args.exercises);
 		await assertOwnedFilter(ctx, args.filterId, userId);
 		await Promise.all(
 			(args.exercises ?? []).map((exercise) => assertExerciseAvailable(ctx, exercise.exerciseId, userId))
@@ -828,6 +835,8 @@ export const editWorkout = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "updateWorkout", { key: userId, throws: true });
+		assertName(args.name, "Název tréninku");
+		assertWorkoutDate(args.workoutDate);
 
 		const workout = await ctx.db.get(args.workoutId);
 		if (!workout) {
