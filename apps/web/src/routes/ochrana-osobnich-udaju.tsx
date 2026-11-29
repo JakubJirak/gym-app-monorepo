@@ -60,6 +60,10 @@ function PrivacyPolicy() {
 					</li>
 				</LegalList>
 				<p>
+					Posíláme vám pouze e-maily nezbytné pro správu účtu (odkaz pro změnu hesla, ověření
+					a změnu e-mailu, upozornění na změnu hesla), žádné marketingové e-maily.
+				</p>
+				<p>
 					Nepoužíváme žádné analytické, reklamní ani sledovací nástroje a vaše údaje neprodáváme ani
 					nepředáváme třetím stranám pro marketingové účely.
 				</p>
@@ -108,9 +112,13 @@ function PrivacyPolicy() {
 					<li>
 						<strong>Vlastní server provozovatele</strong>: provoz webové aplikace.
 					</li>
+					<li>
+						<strong>Resend, Inc.</strong> (USA): odesílání e-mailů souvisejících s účtem (změna hesla,
+						ověření a změna e-mailu). Zpracovává vaši e-mailovou adresu, jméno a obsah e-mailu.
+					</li>
 				</LegalList>
 				<p>
-					Protože jsou data ukládána v USA, dochází k předání osobních údajů do třetí země. Předání
+					Protože jsou data ukládána a e-maily odesílány v USA, dochází k předání osobních údajů do třetí země. Předání
 					probíhá na základě odpovídajících záruk podle kapitoly V GDPR, zejména standardních
 					smluvních doložek schválených Evropskou komisí, případně rámce EU-US Data Privacy
 					Framework, pokud se na zpracovatele vztahuje.
@@ -125,9 +133,17 @@ function PrivacyPolicy() {
 				<LegalList>
 					<li>
 						Údaje o účtu, tréninková data a údaje v profilu uchováváme po dobu existence vašeho
-						účtu. Po zrušení účtu je smažeme nejpozději do 30 dnů.
+						účtu. Účet můžete kdykoli smazat v profilu webové aplikace, data se tím okamžitě
+						odstraní. Ze záloh zmizí nejpozději do 30 dnů.
 					</li>
-					<li>Přihlašovací relace a s nimi spojená IP adresa a user agent se mažou po jejich vypršení.</li>
+					<li>
+						Přihlašovací relace a s nimi spojená IP adresa a user agent se mažou nejpozději den po
+						vypršení relace. Relace vyprší po 7 dnech, kdy aplikaci nepoužíváte.
+					</li>
+					<li>
+						Odeslané e-maily (adresa příjemce a obsah e-mailu) uchováváme 7 dní, poté se automaticky
+						mažou. Odkazy v nich (změna hesla, ověření e-mailu) přestávají platit po 1 hodině.
+					</li>
 					<li>Korespondenci s vámi uchováváme po dobu nezbytnou k vyřízení dotazu či žádosti.</li>
 				</LegalList>
 			</LegalSection>
@@ -158,14 +174,17 @@ function PrivacyPolicy() {
 					<li>na opravu nepřesných údajů,</li>
 					<li>na výmaz údajů (včetně zrušení celého účtu),</li>
 					<li>na omezení zpracování,</li>
-					<li>na přenositelnost údajů (export ve strojově čitelném formátu),</li>
+					<li>
+						na přenositelnost údajů: kopii všech svých dat ve formátu JSON si můžete kdykoli stáhnout
+						v profilu webové aplikace (tlačítko „Stáhnout moje data“),
+					</li>
 					<li>vznést námitku proti zpracování založenému na oprávněném zájmu,</li>
 					<li>kdykoli odvolat udělený souhlas, aniž by tím byla dotčena zákonnost předchozího zpracování.</li>
 				</LegalList>
 				<p>
 					Svá práva můžete uplatnit e-mailem na {mail}. Na žádost odpovíme bez zbytečného odkladu,
-					nejpozději do jednoho měsíce. Většinu údajů můžete také sami upravit nebo smazat přímo
-					v aplikaci.
+					nejpozději do jednoho měsíce. Svůj účet včetně všech dat můžete také sami smazat
+					v profilu webové aplikace a své jméno a údaje v profilu přímo v aplikaci upravit.
 				</p>
 				<p>
 					Pokud se domníváte, že zpracování vašich údajů porušuje právní předpisy, máte právo podat

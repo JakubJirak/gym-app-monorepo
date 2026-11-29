@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import Header from "@/components/Header.tsx";
 import Navigation from "@/components/menu/Navigation";
+import VerifyEmailBanner from "@/components/menu/VerifyEmailBanner";
 import { authClient } from "@/lib/auth-client.ts";
 
 export const Route = createFileRoute("/_auth/menu/")({
@@ -19,6 +20,7 @@ function RouteComponent() {
 	return (
 		<>
 			<Header page="MENU" />
+			{!session.user.emailVerified && <VerifyEmailBanner email={session.user.email} />}
 			<Navigation />
 		</>
 	);

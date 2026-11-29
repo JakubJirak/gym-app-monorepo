@@ -9,10 +9,13 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as crons from "../crons.js";
 import type * as description from "../description.js";
+import type * as emails from "../emails.js";
 import type * as exercises from "../exercises.js";
 import type * as filters from "../filters.js";
 import type * as http from "../http.js";
+import type * as maintenance from "../maintenance.js";
 import type * as muscleGroups from "../muscleGroups.js";
 import type * as powerlifting from "../powerlifting.js";
 import type * as profile from "../profile.js";
@@ -22,6 +25,7 @@ import type * as routineExercises from "../routineExercises.js";
 import type * as routines from "../routines.js";
 import type * as stats from "../stats.js";
 import type * as tips from "../tips.js";
+import type * as userData from "../userData.js";
 import type * as userGoals from "../userGoals.js";
 import type * as userWeights from "../userWeights.js";
 import type * as workoutExercises from "../workoutExercises.js";
@@ -35,10 +39,13 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  crons: typeof crons;
   description: typeof description;
+  emails: typeof emails;
   exercises: typeof exercises;
   filters: typeof filters;
   http: typeof http;
+  maintenance: typeof maintenance;
   muscleGroups: typeof muscleGroups;
   powerlifting: typeof powerlifting;
   profile: typeof profile;
@@ -48,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   routines: typeof routines;
   stats: typeof stats;
   tips: typeof tips;
+  userData: typeof userData;
   userGoals: typeof userGoals;
   userWeights: typeof userWeights;
   workoutExercises: typeof workoutExercises;
@@ -83,4 +91,5 @@ export declare const internal: FilterApi<
 export declare const components: {
   betterAuth: import("@convex-dev/better-auth/_generated/component.js").ComponentApi<"betterAuth">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+  resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
 };

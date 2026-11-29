@@ -9,8 +9,10 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PodminkyUzitiRouteImport } from './routes/podminky-uziti'
 import { Route as OchranaOsobnichUdajuRouteImport } from './routes/ochrana-osobnich-udaju'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RegisterIndexRouteImport } from './routes/register/index'
@@ -30,6 +32,11 @@ import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthTreninkyTrainingIdRouteImport } from './routes/_auth/treninky/$trainingId'
 import { Route as AuthRutinyRoutineIdRouteImport } from './routes/_auth/rutiny/$routineId'
 
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PodminkyUzitiRoute = PodminkyUzitiRouteImport.update({
   id: '/podminky-uziti',
   path: '/podminky-uziti',
@@ -38,6 +45,11 @@ const PodminkyUzitiRoute = PodminkyUzitiRouteImport.update({
 const OchranaOsobnichUdajuRoute = OchranaOsobnichUdajuRouteImport.update({
   id: '/ochrana-osobnich-udaju',
   path: '/ochrana-osobnich-udaju',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -132,8 +144,10 @@ const AuthRutinyRoutineIdRoute = AuthRutinyRoutineIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/ochrana-osobnich-udaju': typeof OchranaOsobnichUdajuRoute
   '/podminky-uziti': typeof PodminkyUzitiRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/api/health': typeof ApiHealthRoute
   '/shared/$trainingId': typeof SharedTrainingIdRoute
   '/login/': typeof LoginIndexRoute
@@ -153,8 +167,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/ochrana-osobnich-udaju': typeof OchranaOsobnichUdajuRoute
   '/podminky-uziti': typeof PodminkyUzitiRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/api/health': typeof ApiHealthRoute
   '/shared/$trainingId': typeof SharedTrainingIdRoute
   '/login': typeof LoginIndexRoute
@@ -176,8 +192,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
   '/ochrana-osobnich-udaju': typeof OchranaOsobnichUdajuRoute
   '/podminky-uziti': typeof PodminkyUzitiRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/api/health': typeof ApiHealthRoute
   '/shared/$trainingId': typeof SharedTrainingIdRoute
   '/login/': typeof LoginIndexRoute
@@ -199,8 +217,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/forgot-password'
     | '/ochrana-osobnich-udaju'
     | '/podminky-uziti'
+    | '/reset-password'
     | '/api/health'
     | '/shared/$trainingId'
     | '/login/'
@@ -220,8 +240,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/forgot-password'
     | '/ochrana-osobnich-udaju'
     | '/podminky-uziti'
+    | '/reset-password'
     | '/api/health'
     | '/shared/$trainingId'
     | '/login'
@@ -242,8 +264,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_auth'
+    | '/forgot-password'
     | '/ochrana-osobnich-udaju'
     | '/podminky-uziti'
+    | '/reset-password'
     | '/api/health'
     | '/shared/$trainingId'
     | '/login/'
@@ -265,8 +289,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   OchranaOsobnichUdajuRoute: typeof OchranaOsobnichUdajuRoute
   PodminkyUzitiRoute: typeof PodminkyUzitiRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ApiHealthRoute: typeof ApiHealthRoute
   SharedTrainingIdRoute: typeof SharedTrainingIdRoute
   LoginIndexRoute: typeof LoginIndexRoute
@@ -276,6 +302,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/podminky-uziti': {
       id: '/podminky-uziti'
       path: '/podminky-uziti'
@@ -288,6 +321,13 @@ declare module '@tanstack/react-router' {
       path: '/ochrana-osobnich-udaju'
       fullPath: '/ochrana-osobnich-udaju'
       preLoaderRoute: typeof OchranaOsobnichUdajuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth': {
@@ -452,8 +492,10 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   OchranaOsobnichUdajuRoute: OchranaOsobnichUdajuRoute,
   PodminkyUzitiRoute: PodminkyUzitiRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ApiHealthRoute: ApiHealthRoute,
   SharedTrainingIdRoute: SharedTrainingIdRoute,
   LoginIndexRoute: LoginIndexRoute,

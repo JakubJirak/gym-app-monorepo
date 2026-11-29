@@ -75,7 +75,7 @@ const News = () => {
 
 				{hiddenCount > 0 && (
 					<Button
-						className="mt-10 self-start md:ml-[calc(9rem+2.5rem)]"
+						className="mt-10 self-start md:ml-46"
 						onClick={() => setShowAll((value) => !value)}
 						variant="outline"
 					>

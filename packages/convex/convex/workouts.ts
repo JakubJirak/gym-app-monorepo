@@ -599,7 +599,11 @@ export const getSharedWorkoutById = query({
 		workoutId: v.string(),
 	},
 	async handler(ctx, args) {
-		const workoutId = args.workoutId as Id<"workouts">;
+		// Public endpoint: the id comes from the URL, so validate it instead of casting.
+		const workoutId = ctx.db.normalizeId("workouts", args.workoutId);
+		if (!workoutId) {
+			return null;
+		}
 		const workout = await ctx.db.get(workoutId);
 		if (!workout?.isShared) {
 			return null;
