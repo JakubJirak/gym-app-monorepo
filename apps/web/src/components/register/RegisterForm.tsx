@@ -1,5 +1,5 @@
 import { useForm } from "@tanstack/react-form";
-import { linkOptions, useRouter } from "@tanstack/react-router";
+import { Link, linkOptions, useRouter } from "@tanstack/react-router";
 import type React from "react";
 import { useState } from "react";
 import { z } from "zod";
@@ -141,7 +141,7 @@ export function RegisterForm({ className, ...props }: React.ComponentProps<"div"
 								{(field) => (
 									<div className="grid gap-2">
 										<Label className="text-base" htmlFor={field.name}>
-											Potvrdte svoje heslo
+											Potvrďte svoje heslo
 										</Label>
 										<Input
 											id={field.name}
@@ -170,6 +170,17 @@ export function RegisterForm({ className, ...props }: React.ComponentProps<"div"
 										>
 											{isSubmitting ? "Vytváření účtu..." : "Vytvořit účet"}
 										</Button>
+										<p className="text-center text-muted-foreground text-xs">
+											Vytvořením účtu souhlasíte s{" "}
+											<Link className="underline underline-offset-4" to="/podminky-uziti">
+												podmínkami užití
+											</Link>{" "}
+											a berete na vědomí{" "}
+											<Link className="underline underline-offset-4" to="/ochrana-osobnich-udaju">
+												zásady ochrany osobních údajů
+											</Link>
+											.
+										</p>
 									</div>
 								)}
 							</form.Subscribe>
