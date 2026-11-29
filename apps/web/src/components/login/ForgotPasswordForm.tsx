@@ -10,7 +10,7 @@ import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 const forgotPasswordSchema = z.object({
-	email: z.string().min(1, "Zadejte email").email("Zadejte platny email"),
+	email: z.string().min(1, "Zadejte e-mail").email("Zadejte platný e-mail"),
 });
 
 export function ForgotPasswordForm({ className, ...props }: React.ComponentProps<"div">) {
@@ -39,11 +39,15 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
 				{
 					onSuccess: () => {
 						setSuccessMessage(
-							"Pokud email existuje, odkaz pro obnovu hesla byl v test modu vypsan v backend logu."
+							"Pokud k tomuto e-mailu existuje účet, poslali jsme na něj odkaz pro nastavení nového hesla. Odkaz platí 1 hodinu."
 						);
 					},
 					onError: (ctx) => {
-						setError(ctx.error.message);
+						setError(
+							ctx.error.status === 429
+								? "Příliš mnoho pokusů. Zkuste to prosím za chvíli."
+								: "Odkaz se nepodařilo odeslat. Zkuste to prosím znovu."
+						);
 					},
 				}
 			);
@@ -69,7 +73,7 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
 								{(field) => (
 									<div className="grid gap-2">
 										<Label className="text-base" htmlFor={field.name}>
-											Email
+											E-mail
 										</Label>
 										<Input
 											id={field.name}
@@ -96,14 +100,14 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
 										disabled={!canSubmit}
 										type="submit"
 									>
-										{isSubmitting ? "Odesilani..." : "Poslat odkaz"}
+										{isSubmitting ? "Odesílání..." : "Poslat odkaz"}
 									</Button>
 								)}
 							</form.Subscribe>
 						</div>
 						<div className="mt-4 text-center text-sm">
 							<a className="underline underline-offset-4" href="/login">
-								Zpet na prihlaseni
+								Zpět na přihlášení
 							</a>
 						</div>
 					</form>

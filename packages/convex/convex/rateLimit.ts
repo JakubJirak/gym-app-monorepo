@@ -1,8 +1,13 @@
-import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
+import { DAY, HOUR, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { components } from "./_generated/api";
 
 // Create rate limiter instance with all endpoint configurations
 export const rateLimiter = new RateLimiter(components.rateLimiter, {
+	// Emails (see emails.ts). Resend free plan allows 100 emails/day and 3000/month;
+	// raise emailGlobal when upgrading the Resend plan.
+	emailPerRecipient: { kind: "fixed window", rate: 3, period: HOUR },
+	emailPerUser: { kind: "fixed window", rate: 5, period: HOUR },
+	emailGlobal: { kind: "fixed window", rate: 90, period: DAY },
 	// Auth endpoints
 	getUserWorkouts: { kind: "token bucket", rate: 10, period: MINUTE },
 	getUserWorkout: { kind: "token bucket", rate: 10, period: MINUTE },

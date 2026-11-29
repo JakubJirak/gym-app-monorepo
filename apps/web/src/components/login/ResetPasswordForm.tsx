@@ -1,5 +1,4 @@
 import { useForm } from "@tanstack/react-form";
-import { linkOptions, useRouter } from "@tanstack/react-router";
 import type React from "react";
 import { useState } from "react";
 import { z } from "zod";
@@ -12,11 +11,11 @@ import { cn } from "@/lib/utils";
 
 const resetPasswordSchema = z
 	.object({
-		newPassword: z.string().min(8, "Heslo musi mit alespon 8 znaku").max(100, "Heslo je prilis dlouhe"),
-		confirmPassword: z.string().min(8, "Potvrdte svoje heslo"),
+		newPassword: z.string().min(8, "Heslo musí mít alespoň 8 znaků").max(100, "Heslo je příliš dlouhé"),
+		confirmPassword: z.string().min(8, "Potvrďte svoje heslo"),
 	})
 	.refine((data) => data.newPassword === data.confirmPassword, {
-		message: "Hesla se neshoduji",
+		message: "Hesla se neshodují",
 		path: ["confirmPassword"],
 	});
 
@@ -31,7 +30,6 @@ export function ResetPasswordForm({
 }: React.ComponentProps<"div"> & ResetPasswordFormProps) {
 	const [error, setError] = useState("");
 	const [successMessage, setSuccessMessage] = useState("");
-	const router = useRouter();
 
 	const form = useForm({
 		defaultValues: {
@@ -43,7 +41,7 @@ export function ResetPasswordForm({
 		},
 		onSubmit: async ({ value }) => {
 			if (!token) {
-				setError("Odkaz pro obnovu hesla je neplatny nebo chybi token.");
+				setError("Odkaz pro nastavení hesla je neplatný.");
 				return;
 			}
 
@@ -56,12 +54,17 @@ export function ResetPasswordForm({
 					token,
 				},
 				{
-					onSuccess: async () => {
-						setSuccessMessage("Heslo bylo uspesne zmeneno. Nyni se muzete prihlasit.");
-						await router.navigate({ to: linkOptions({ to: "/login" }).to });
+					onSuccess: () => {
+						setSuccessMessage("Heslo bylo změněno. Nyní se můžete přihlásit.");
+						// Full reload: the password reset logged out all sessions, including this one.
+						window.location.href = "/login";
 					},
 					onError: (ctx) => {
-						setError(ctx.error.message);
+						setError(
+							ctx.error.code === "INVALID_TOKEN"
+								? "Odkaz vypršel nebo už byl použit. Požádejte o nový."
+								: "Heslo se nepodařilo změnit. Zkuste to prosím znovu."
+						);
 					},
 				}
 			);
@@ -72,7 +75,7 @@ export function ResetPasswordForm({
 		<div className={cn("flex w-[min(480px,90%)] flex-col gap-6", className)} {...props}>
 			<Card>
 				<CardHeader>
-					<CardTitle className="text-center text-xl md:text-2xl">Nastavit nove heslo</CardTitle>
+					<CardTitle className="text-center text-xl md:text-2xl">Nastavit nové heslo</CardTitle>
 				</CardHeader>
 				<CardContent>
 					<form
@@ -87,7 +90,7 @@ export function ResetPasswordForm({
 								{(field) => (
 									<div className="grid gap-2">
 										<Label className="text-base" htmlFor={field.name}>
-											Nove heslo
+											Nové heslo
 										</Label>
 										<Input
 											id={field.name}
@@ -110,7 +113,7 @@ export function ResetPasswordForm({
 								{(field) => (
 									<div className="grid gap-2">
 										<Label className="text-base" htmlFor={field.name}>
-											Potvrdte heslo
+											Potvrďte heslo
 										</Label>
 										<Input
 											id={field.name}
@@ -136,20 +139,24 @@ export function ResetPasswordForm({
 										disabled={!(canSubmit && token)}
 										type="submit"
 									>
-										{isSubmitting ? "Ukladani..." : "Ulozit nove heslo"}
+										{isSubmitting ? "Ukládání..." : "Uložit nové heslo"}
 									</Button>
 								)}
 							</form.Subscribe>
 						</div>
 						<div className="mt-4 text-center text-sm">
+							<a className="underline underline-offset-4" href="/forgot-password">
+								Poslat nový odkaz
+							</a>
+							<span className="mx-2 text-muted-foreground">·</span>
 							<a className="underline underline-offset-4" href="/login">
-								Zpet na prihlaseni
+								Zpět na přihlášení
 							</a>
 						</div>
 					</form>
 					{!token && (
 						<p className="mt-5 text-center text-destructive-foreground">
-							Odkaz je neplatny. Pozadejte o novy odkaz pro obnovu hesla.
+							Odkaz je neplatný nebo vypršel. Požádejte o nový odkaz.
 						</p>
 					)}
 					{error !== "" && <p className="mt-5 text-center text-destructive-foreground">{error}</p>}

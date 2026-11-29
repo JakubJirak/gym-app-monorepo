@@ -10,6 +10,7 @@
 
 import type * as auth from "../auth.js";
 import type * as description from "../description.js";
+import type * as emails from "../emails.js";
 import type * as exercises from "../exercises.js";
 import type * as filters from "../filters.js";
 import type * as http from "../http.js";
@@ -37,6 +38,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   description: typeof description;
+  emails: typeof emails;
   exercises: typeof exercises;
   filters: typeof filters;
   http: typeof http;
@@ -85,4 +87,5 @@ export declare const internal: FilterApi<
 export declare const components: {
   betterAuth: import("@convex-dev/better-auth/_generated/component.js").ComponentApi<"betterAuth">;
   rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+  resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
 };

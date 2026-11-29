@@ -60,6 +60,10 @@ function PrivacyPolicy() {
 					</li>
 				</LegalList>
 				<p>
+					Posíláme vám pouze e-maily nezbytné pro správu účtu (odkaz pro změnu hesla, ověření
+					a změnu e-mailu, upozornění na změnu hesla), žádné marketingové e-maily.
+				</p>
+				<p>
 					Nepoužíváme žádné analytické, reklamní ani sledovací nástroje a vaše údaje neprodáváme ani
 					nepředáváme třetím stranám pro marketingové účely.
 				</p>
@@ -108,9 +112,13 @@ function PrivacyPolicy() {
 					<li>
 						<strong>Vlastní server provozovatele</strong>: provoz webové aplikace.
 					</li>
+					<li>
+						<strong>Resend, Inc.</strong> (USA): odesílání e-mailů souvisejících s účtem (změna hesla,
+						ověření a změna e-mailu). Zpracovává vaši e-mailovou adresu, jméno a obsah e-mailu.
+					</li>
 				</LegalList>
 				<p>
-					Protože jsou data ukládána v USA, dochází k předání osobních údajů do třetí země. Předání
+					Protože jsou data ukládána a e-maily odesílány v USA, dochází k předání osobních údajů do třetí země. Předání
 					probíhá na základě odpovídajících záruk podle kapitoly V GDPR, zejména standardních
 					smluvních doložek schválených Evropskou komisí, případně rámce EU-US Data Privacy
 					Framework, pokud se na zpracovatele vztahuje.

@@ -42,6 +42,8 @@ export function RegisterForm({ className, ...props }: React.ComponentProps<"div"
 					name: value.name,
 					email: value.email,
 					password: value.password,
+					// Verification email is sent right after sign-up; the link leads back to the profile.
+					callbackURL: `${window.location.origin}/profil?email=overen`,
 				},
 				{
 					onSuccess: async () => {

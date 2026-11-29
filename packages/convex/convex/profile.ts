@@ -28,6 +28,7 @@ export const getProfileOverview = query({
 			account: v.object({
 				name: v.string(),
 				email: v.string(),
+				emailVerified: v.boolean(),
 				createdAt: v.number(),
 			}),
 			description: v.union(
@@ -81,6 +82,7 @@ export const getProfileOverview = query({
 			account: {
 				name: user.name,
 				email: user.email,
+				emailVerified: user.emailVerified,
 				createdAt: user.createdAt,
 			},
 			description: description
