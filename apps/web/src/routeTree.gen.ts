@@ -9,6 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PodminkyUzitiRouteImport } from './routes/podminky-uziti'
+import { Route as OchranaOsobnichUdajuRouteImport } from './routes/ochrana-osobnich-udaju'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RegisterIndexRouteImport } from './routes/register/index'
@@ -28,6 +30,16 @@ import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthTreninkyTrainingIdRouteImport } from './routes/_auth/treninky/$trainingId'
 import { Route as AuthRutinyRoutineIdRouteImport } from './routes/_auth/rutiny/$routineId'
 
+const PodminkyUzitiRoute = PodminkyUzitiRouteImport.update({
+  id: '/podminky-uziti',
+  path: '/podminky-uziti',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OchranaOsobnichUdajuRoute = OchranaOsobnichUdajuRouteImport.update({
+  id: '/ochrana-osobnich-udaju',
+  path: '/ochrana-osobnich-udaju',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/_auth',
   getParentRoute: () => rootRouteImport,
@@ -120,6 +132,8 @@ const AuthRutinyRoutineIdRoute = AuthRutinyRoutineIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ochrana-osobnich-udaju': typeof OchranaOsobnichUdajuRoute
+  '/podminky-uziti': typeof PodminkyUzitiRoute
   '/api/health': typeof ApiHealthRoute
   '/shared/$trainingId': typeof SharedTrainingIdRoute
   '/login/': typeof LoginIndexRoute
@@ -139,6 +153,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ochrana-osobnich-udaju': typeof OchranaOsobnichUdajuRoute
+  '/podminky-uziti': typeof PodminkyUzitiRoute
   '/api/health': typeof ApiHealthRoute
   '/shared/$trainingId': typeof SharedTrainingIdRoute
   '/login': typeof LoginIndexRoute
@@ -160,6 +176,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteWithChildren
+  '/ochrana-osobnich-udaju': typeof OchranaOsobnichUdajuRoute
+  '/podminky-uziti': typeof PodminkyUzitiRoute
   '/api/health': typeof ApiHealthRoute
   '/shared/$trainingId': typeof SharedTrainingIdRoute
   '/login/': typeof LoginIndexRoute
@@ -181,6 +199,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/ochrana-osobnich-udaju'
+    | '/podminky-uziti'
     | '/api/health'
     | '/shared/$trainingId'
     | '/login/'
@@ -200,6 +220,8 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/ochrana-osobnich-udaju'
+    | '/podminky-uziti'
     | '/api/health'
     | '/shared/$trainingId'
     | '/login'
@@ -220,6 +242,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_auth'
+    | '/ochrana-osobnich-udaju'
+    | '/podminky-uziti'
     | '/api/health'
     | '/shared/$trainingId'
     | '/login/'
@@ -241,6 +265,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRouteWithChildren
+  OchranaOsobnichUdajuRoute: typeof OchranaOsobnichUdajuRoute
+  PodminkyUzitiRoute: typeof PodminkyUzitiRoute
   ApiHealthRoute: typeof ApiHealthRoute
   SharedTrainingIdRoute: typeof SharedTrainingIdRoute
   LoginIndexRoute: typeof LoginIndexRoute
@@ -250,6 +276,20 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/podminky-uziti': {
+      id: '/podminky-uziti'
+      path: '/podminky-uziti'
+      fullPath: '/podminky-uziti'
+      preLoaderRoute: typeof PodminkyUzitiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ochrana-osobnich-udaju': {
+      id: '/ochrana-osobnich-udaju'
+      path: '/ochrana-osobnich-udaju'
+      fullPath: '/ochrana-osobnich-udaju'
+      preLoaderRoute: typeof OchranaOsobnichUdajuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_auth': {
       id: '/_auth'
       path: ''
@@ -412,6 +452,8 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRouteWithChildren,
+  OchranaOsobnichUdajuRoute: OchranaOsobnichUdajuRoute,
+  PodminkyUzitiRoute: PodminkyUzitiRoute,
   ApiHealthRoute: ApiHealthRoute,
   SharedTrainingIdRoute: SharedTrainingIdRoute,
   LoginIndexRoute: LoginIndexRoute,
