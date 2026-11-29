@@ -8,6 +8,13 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
 	emailPerRecipient: { kind: "fixed window", rate: 3, period: HOUR },
 	emailPerUser: { kind: "fixed window", rate: 5, period: HOUR },
 	emailGlobal: { kind: "fixed window", rate: 90, period: DAY },
+	// Per-category daily caps inside emailGlobal. Password reset and sign-up verification can be
+	// triggered without being signed in, so a flood of them may use at most 30 + 30 of the 90.
+	// That keeps >= 30/day for security notifications ("password changed", email-change
+	// confirmation), and a sign-up flood can no longer block password resets (and vice versa).
+	// Keep emailPasswordReset + emailVerification < emailGlobal when changing these.
+	emailPasswordReset: { kind: "fixed window", rate: 30, period: DAY },
+	emailVerification: { kind: "fixed window", rate: 30, period: DAY },
 	// Auth endpoints
 	getUserWorkouts: { kind: "token bucket", rate: 10, period: MINUTE },
 	getUserWorkout: { kind: "token bucket", rate: 10, period: MINUTE },
@@ -48,6 +55,10 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
 	addWorkoutExercise: { kind: "token bucket", rate: 20, period: MINUTE },
 	updateWorkoutExercise: { kind: "token bucket", rate: 10, period: MINUTE },
 	deleteWorkoutExercise: { kind: "token bucket", rate: 10, period: MINUTE },
+
+	// Reordering (moveUp/moveDown in workouts and routines). Looser than other writes, because
+	// users tap the arrows several times in a row; capacity allows a short burst.
+	reorderExercise: { kind: "token bucket", rate: 60, period: MINUTE, capacity: 20 },
 
 	// Tips endpoints
 	getAllTips: { kind: "token bucket", rate: 10, period: MINUTE },

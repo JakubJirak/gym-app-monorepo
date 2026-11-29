@@ -3,6 +3,7 @@ import type { Id } from "./_generated/dataModel";
 import { type MutationCtx, mutation, type QueryCtx, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { rateLimiter } from "./rateLimit";
+import { assertNote, assertOrder, assertSet } from "./validation";
 
 type DatabaseCtx = QueryCtx | MutationCtx;
 
@@ -81,6 +82,7 @@ export const addSet = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "addWorkoutSet", { key: userId, throws: true });
+		assertSet(args);
 		await getOwnedWorkoutExercise(ctx, args.workoutExerciseId, userId);
 
 		await ctx.db.insert("sets", {
@@ -108,6 +110,8 @@ export const addWorkoutExercise = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "addWorkoutExercise", { key: userId, throws: true });
+		assertNote(args.note);
+		assertOrder(args.order);
 		await Promise.all([
 			getOwnedWorkout(ctx, args.workoutId, userId),
 			assertExerciseAvailable(ctx, args.exerciseId, userId),
@@ -161,6 +165,7 @@ export const editNote = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "updateWorkoutExercise", { key: userId, throws: true });
+		assertNote(args.note);
 		await getOwnedWorkoutExercise(ctx, args.workoutExerciseId, userId);
 
 		await ctx.db.patch(args.workoutExerciseId, {
@@ -184,6 +189,7 @@ export const editSet = mutation({
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "updateWorkoutExercise", { key: userId, throws: true });
+		assertSet(args);
 		await getOwnedSet(ctx, args.setId, userId);
 
 		await ctx.db.patch(args.setId, {
@@ -268,6 +274,7 @@ export const moveUp = mutation({
 		if (!user) {
 			throw new Error("Unauthorized");
 		}
+		await rateLimiter.limit(ctx, "reorderExercise", { key: user._id, throws: true });
 		const workoutExercise = await getOwnedWorkoutExercise(ctx, args.workoutExerciseId, user._id);
 
 		if (workoutExercise.order === 0) {
@@ -301,6 +308,7 @@ export const moveDown = mutation({
 		if (!user) {
 			throw new Error("Unauthorized");
 		}
+		await rateLimiter.limit(ctx, "reorderExercise", { key: user._id, throws: true });
 		const workoutExercise = await getOwnedWorkoutExercise(ctx, args.workoutExerciseId, user._id);
 
 		const workoutExercises = await ctx.db

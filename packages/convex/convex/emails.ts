@@ -63,8 +63,21 @@ const renderHtml = ({ title, paragraphs, button, footer }: Layout) => `<!doctype
 
 const greeting = (name: string) => `Dobrý den${name ? `, ${escapeHtml(name)}` : ""},`;
 
+/**
+ * Which daily budget an email draws from (see rateLimit.ts). "security" emails only count
+ * towards emailGlobal, so floods of the other categories can't starve them.
+ */
+type EmailCategory = "passwordReset" | "verification" | "security";
+
+const CATEGORY_LIMIT = {
+	passwordReset: "emailPasswordReset",
+	verification: "emailVerification",
+	security: undefined,
+} as const;
+
 type QueueEmailArgs = {
 	to: string;
+	category: EmailCategory;
 	subject: string;
 	html: string;
 	text: string;
@@ -87,9 +100,14 @@ async function recipientKey(email: string) {
 }
 
 /** Checks all applicable limits first and only then consumes them, so a rejected email doesn't use up quota. */
-async function queueEmail(ctx: MutationCtx, { to, subject, html, text, userId, skipRecipientLimit }: QueueEmailArgs) {
+async function queueEmail(
+	ctx: MutationCtx,
+	{ to, category, subject, html, text, userId, skipRecipientLimit }: QueueEmailArgs
+) {
+	const categoryLimit = CATEGORY_LIMIT[category];
 	const limits = [
 		{ name: "emailGlobal" as const, key: undefined },
+		...(categoryLimit ? [{ name: categoryLimit, key: undefined }] : []),
 		...(skipRecipientLimit ? [] : [{ name: "emailPerRecipient" as const, key: await recipientKey(to) }]),
 		...(userId ? [{ name: "emailPerUser" as const, key: userId }] : []),
 	];
@@ -113,6 +131,7 @@ export const sendPasswordReset = internalMutation({
 	args: { to: v.string(), name: v.string(), url: v.string() },
 	handler: async (ctx, { to, name, url }) => {
 		await queueEmail(ctx, {
+			category: "passwordReset",
 			to,
 			subject: "Změna hesla – Gym Tracker",
 			html: renderHtml({
@@ -134,6 +153,7 @@ export const sendPasswordChanged = internalMutation({
 	args: { to: v.string(), name: v.string() },
 	handler: async (ctx, { to, name }) => {
 		await queueEmail(ctx, {
+			category: "security",
 			to,
 			skipRecipientLimit: true,
 			subject: "Heslo bylo změněno – Gym Tracker",
@@ -158,6 +178,7 @@ export const sendVerifyEmail = internalMutation({
 	args: { to: v.string(), name: v.string(), url: v.string(), userId: v.string() },
 	handler: async (ctx, { to, name, url, userId }) => {
 		await queueEmail(ctx, {
+			category: "verification",
 			to,
 			userId,
 			subject: "Potvrďte e-mailovou adresu – Gym Tracker",
@@ -181,6 +202,7 @@ export const sendChangeEmailConfirmation = internalMutation({
 	args: { to: v.string(), name: v.string(), newEmail: v.string(), url: v.string(), userId: v.string() },
 	handler: async (ctx, { to, name, newEmail, url, userId }) => {
 		await queueEmail(ctx, {
+			category: "security",
 			to,
 			userId,
 			subject: "Potvrďte změnu e-mailu – Gym Tracker",
