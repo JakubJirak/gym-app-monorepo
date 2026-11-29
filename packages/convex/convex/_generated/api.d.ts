@@ -9,11 +9,13 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as crons from "../crons.js";
 import type * as description from "../description.js";
 import type * as emails from "../emails.js";
 import type * as exercises from "../exercises.js";
 import type * as filters from "../filters.js";
 import type * as http from "../http.js";
+import type * as maintenance from "../maintenance.js";
 import type * as muscleGroups from "../muscleGroups.js";
 import type * as powerlifting from "../powerlifting.js";
 import type * as profile from "../profile.js";
@@ -37,11 +39,13 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  crons: typeof crons;
   description: typeof description;
   emails: typeof emails;
   exercises: typeof exercises;
   filters: typeof filters;
   http: typeof http;
+  maintenance: typeof maintenance;
   muscleGroups: typeof muscleGroups;
   powerlifting: typeof powerlifting;
   profile: typeof profile;

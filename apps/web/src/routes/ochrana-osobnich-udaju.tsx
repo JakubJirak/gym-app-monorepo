@@ -136,7 +136,14 @@ function PrivacyPolicy() {
 						účtu. Účet můžete kdykoli smazat v profilu webové aplikace, data se tím okamžitě
 						odstraní. Ze záloh zmizí nejpozději do 30 dnů.
 					</li>
-					<li>Přihlašovací relace a s nimi spojená IP adresa a user agent se mažou po jejich vypršení.</li>
+					<li>
+						Přihlašovací relace a s nimi spojená IP adresa a user agent se mažou nejpozději den po
+						vypršení relace. Relace vyprší po 7 dnech, kdy aplikaci nepoužíváte.
+					</li>
+					<li>
+						Odeslané e-maily (adresa příjemce a obsah e-mailu) uchováváme 7 dní, poté se automaticky
+						mažou. Odkazy v nich (změna hesla, ověření e-mailu) přestávají platit po 1 hodině.
+					</li>
 					<li>Korespondenci s vámi uchováváme po dobu nezbytnou k vyřízení dotazu či žádosti.</li>
 				</LegalList>
 			</LegalSection>

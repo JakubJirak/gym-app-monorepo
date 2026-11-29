@@ -77,12 +77,20 @@ type QueueEmailArgs = {
 	skipRecipientLimit?: boolean;
 };
 
+/**
+ * Rate limit key for an address: SHA-256 hash instead of the plain email, so the rate limiter
+ * tables don't store email addresses (also of people who never signed up).
+ */
+async function recipientKey(email: string) {
+	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email.trim().toLowerCase()));
+	return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 /** Checks all applicable limits first and only then consumes them, so a rejected email doesn't use up quota. */
 async function queueEmail(ctx: MutationCtx, { to, subject, html, text, userId, skipRecipientLimit }: QueueEmailArgs) {
-	const recipient = to.trim().toLowerCase();
 	const limits = [
 		{ name: "emailGlobal" as const, key: undefined },
-		...(skipRecipientLimit ? [] : [{ name: "emailPerRecipient" as const, key: recipient }]),
+		...(skipRecipientLimit ? [] : [{ name: "emailPerRecipient" as const, key: await recipientKey(to) }]),
 		...(userId ? [{ name: "emailPerUser" as const, key: userId }] : []),
 	];
 
