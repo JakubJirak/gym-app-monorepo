@@ -82,4 +82,21 @@ export default defineSchema({
 		note: v.optional(v.string()),
 		order: v.number(),
 	}).index("by_routineId", ["routineId"]),
+
+	releases: defineTable({
+		version: v.string(),
+		// ISO date "YYYY-MM-DD"
+		releasedAt: v.string(),
+		description: v.optional(v.string()),
+		sections: v.array(
+			v.object({
+				title: v.string(),
+				items: v.array(v.string()),
+			})
+		),
+		apkUrl: v.optional(v.string()),
+		published: v.boolean(),
+	})
+		.index("by_version", ["version"])
+		.index("by_published_releasedAt", ["published", "releasedAt"]),
 });

@@ -1,7 +1,12 @@
+import { convexQuery } from "@convex-dev/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { api } from "../../../../../packages/convex/convex/_generated/api";
 
 const Navbar = () => {
+	const { data: latestRelease } = useSuspenseQuery(convexQuery(api.releases.latest, {}));
+
 	const scrollToSection = (sectionId: string) => {
 		if (sectionId === "home") {
 			window.scrollTo({ top: 0, behavior: "smooth" });
@@ -18,7 +23,9 @@ const Navbar = () => {
 			<div className="relative flex items-center">
 				<div className="flex items-center gap-2">
 					<span className="font-semibold text-lg">GYM TRACKER</span>
-					<span className="text-muted-foreground text-sm">v1.3</span>
+					{latestRelease && (
+						<span className="text-muted-foreground text-sm">v{latestRelease.version}</span>
+					)}
 				</div>
 
 				<ul className="-translate-x-1/2 absolute left-1/2 flex items-center gap-6">

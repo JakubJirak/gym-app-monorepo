@@ -17,6 +17,7 @@ import type * as muscleGroups from "../muscleGroups.js";
 import type * as powerlifting from "../powerlifting.js";
 import type * as profile from "../profile.js";
 import type * as rateLimit from "../rateLimit.js";
+import type * as releases from "../releases.js";
 import type * as routineExercises from "../routineExercises.js";
 import type * as routines from "../routines.js";
 import type * as stats from "../stats.js";
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   powerlifting: typeof powerlifting;
   profile: typeof profile;
   rateLimit: typeof rateLimit;
+  releases: typeof releases;
   routineExercises: typeof routineExercises;
   routines: typeof routines;
   stats: typeof stats;

@@ -1,141 +1,90 @@
-type NewsContent = {
-	title: string;
-	releases: (
-		| {
-				title: string;
-				sections: {
-					title: string;
-					items: string[];
-				}[];
-		  }
-		| {
-				title: string;
-				description: string;
-		  }
-	)[];
+import { convexQuery } from "@convex-dev/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { api } from "../../../../../packages/convex/convex/_generated/api";
+
+const VISIBLE_BY_DEFAULT = 2;
+const ITEM_TERM_REGEX = /^([^-–]{2,40}?)\s+[-–]\s+(.+)$/;
+
+// "2026-07-23" -> "23. 7. 2026" (no locale/timezone, so SSR and client render the same)
+const formatReleaseDate = (isoDate: string) => {
+	const [year, month, day] = isoDate.split("-").map(Number);
+	return `${day}. ${month}. ${year}`;
 };
 
-const newsContent: NewsContent = {
-	title: "NOVINKY",
-	releases: [
-		{
-			title: "VERZE 1.3 - 23.7.2026",
-			sections: [
-				{
-					title: "Hlavní novinky",
-					items: ["Zlepšení designu, rychlosti a user experience webové aplikace."],
-				},
-				{
-					title: "Mobilní aplikace",
-					items: ["Nová verze mobilní aplikace s vylepšenou stabilitou, rychlostí a bug fixy."],
-				},
-			],
-		},
-		{
-			title: "VERZE 1.2 - 22.5.2026",
-			sections: [
-				{
-					title: "Hlavní novinky",
-					items: [
-						"Sdílení tréninků - Přidání možnosti sdílet trénink s ostatními lidmi bez nutnosti mít účet",
-					],
-				},
-				{
-					title: "Mobilní aplikace",
-					items: ["Nová verze mobilní aplikace s vylepšenými barvami, animacemi a stabilitou."],
-				},
-				{
-					title: "Ostatí",
-					items: ["Oprava stability a funkčnosti webové apklikace."],
-				},
-			],
-		},
-		{
-			title: "VERZE 1.1 - 20.12.2025",
-			sections: [
-				{
-					title: "Hlavní novinky",
-					items: [
-						"Rutiny - uživatel si vytvoří rutinu, podle které se dá vytvořit trénink už s předem přidanými cviky",
-						"Kategorie - každý trénink a rutina má nyní svoji kategorii, podle které je můžete filtrovat",
-						"Editace tréninku - uživatel má pokročilejší možnosti editace tréninku a jeho cviků",
-						"Statistiky - v mobilní aplikaci se nachází nový radio graf pro zobrazení četnosti tréninku svalových skupin",
-					],
-				},
-
-				{
-					title: "Mobilní aplikace",
-					items: ["Gym tracker je nyní dostupný i jako mobilní aplikace pro Android"],
-				},
-				{
-					title: "Ostatí",
-					items: [
-						"Názvy tréninků - tréninky nemají nyní názvy, ten vyměnil jeho datum. Můžete si ale přidat ke každému tréninku poznámku",
-						"Synchronizace - zlepšena stabilita synchronizace mezi webovou a mobilní aplikací",
-					],
-				},
-			],
-		},
-		{
-			title: "VERZE 1.0 - srpen 2025",
-			description: "První oficiální verze GYM TRACKERU",
-		},
-	],
+// "Rutiny - popis..." -> term "Rutiny" + popis; items without a term are returned as plain text
+const splitItem = (item: string) => {
+	const match = item.match(ITEM_TERM_REGEX);
+	return match ? { term: match[1], text: match[2] } : { term: null, text: item };
 };
 
-const News = () => (
-	<section
-		className="w-full scroll-mt-20 space-y-12 bg-bg px-6 py-16 md:space-y-20 md:px-20 md:py-28 lg:space-y-26 lg:px-32 lg:py-40"
-		id="novinky"
-	>
-		<div className="mx-auto flex max-w-[75%] flex-col gap-16 xl:max-w-225">
-			<h3 className="font-bold text-2xl md:text-4xl lg:text-5xl/14">{newsContent.title}</h3>
+const News = () => {
+	const { data: releases } = useSuspenseQuery(convexQuery(api.releases.list, {}));
+	const [showAll, setShowAll] = useState(false);
 
-			{newsContent.releases.map((release) => (
-				<div key={release.title}>
-					<div className="mb-3 flex items-center gap-3 md:mb-4">
-						<div className="size-4 rounded-full bg-orange" />
-						<p className="font-medium text-lg uppercase md:text-xl lg:text-2xl">
-							{release.title}
-						</p>
-					</div>
+	const visibleReleases = showAll ? releases : releases.slice(0, VISIBLE_BY_DEFAULT);
+	const hiddenCount = releases.length - VISIBLE_BY_DEFAULT;
 
-					{"sections" in release && (
-						<div className="ml-8">
-							{release.sections.map((section, sectionIndex) => (
-								<div
-									className={
-										sectionIndex < release.sections.length - 1
-											? "my-4 md:my-5"
-											: undefined
-									}
-									key={section.title}
-								>
-									<p className="mb-2 text-base uppercase md:mb-3 md:text-lg">
-										{section.title}
-									</p>
-									<ul className="space-y-2 pl-1 md:space-y-2.5">
-										{section.items.map((item) => (
-											<li
-												className="relative pl-6 text-foreground/90 text-sm leading-relaxed before:absolute before:top-[0.6em] before:left-0 before:size-1.5 before:rounded-full before:bg-primary md:text-base"
-												key={item}
-											>
-												{item}
-											</li>
-										))}
-									</ul>
-								</div>
-							))}
-						</div>
-					)}
+	return (
+		<section
+			className="w-full scroll-mt-20 bg-bg px-6 py-16 md:px-20 md:py-28 lg:px-32 lg:py-40"
+			id="novinky"
+		>
+			<div className="mx-auto flex max-w-[75%] flex-col xl:max-w-225">
+				<h3 className="mb-12 font-bold text-2xl md:mb-16 md:text-4xl lg:text-5xl/14">NOVINKY</h3>
 
-					{"description" in release && (
-						<p className="ml-8 text-sm md:text-base">{release.description}</p>
-					)}
-				</div>
-			))}
-		</div>
-	</section>
-);
+				<ol className="flex flex-col gap-14 md:gap-20">
+					{visibleReleases.map((release) => (
+						<li className="grid gap-x-10 md:grid-cols-[9rem_1fr]" key={release._id}>
+							<div className="mb-4 md:mb-0">
+								<p className="font-bold text-3xl md:text-4xl">{release.version}</p>
+								<p className="mt-1 text-muted-foreground text-sm">
+									{formatReleaseDate(release.releasedAt)}
+								</p>
+							</div>
+
+							<div className="flex flex-col gap-6 md:pt-2">
+								{release.description && (
+									<p className="text-base text-foreground/90 md:text-lg">{release.description}</p>
+								)}
+
+								{release.sections.map((section) => (
+									<div key={section.title}>
+										<p className="mb-2 font-semibold text-muted-foreground text-sm">{section.title}</p>
+										<ul className="flex flex-col gap-2">
+											{section.items.map((item) => {
+												const { term, text } = splitItem(item);
+												return (
+													<li
+														className="relative pl-5 text-foreground/90 text-sm leading-relaxed before:absolute before:top-[0.6em] before:left-0 before:size-1.5 before:rounded-full before:bg-orange md:text-base"
+														key={item}
+													>
+														{term && <span className="font-semibold text-foreground">{term}: </span>}
+														{text}
+													</li>
+												);
+											})}
+										</ul>
+									</div>
+								))}
+							</div>
+						</li>
+					))}
+				</ol>
+
+				{hiddenCount > 0 && (
+					<Button
+						className="mt-10 self-start md:ml-[calc(9rem+2.5rem)]"
+						onClick={() => setShowAll((value) => !value)}
+						variant="outline"
+					>
+						{showAll ? "Skrýt starší verze" : `Zobrazit starší verze (${hiddenCount})`}
+					</Button>
+				)}
+			</div>
+		</section>
+	);
+};
 
 export default News;
