@@ -8,6 +8,8 @@ import viteTsConfigPaths from "vite-tsconfig-paths";
 
 const config = defineConfig(({ mode }) => ({
 	plugins: [
+		// devtools must be the first plugin (otherwise source locations differ between SSR and client)
+		...(mode === "development" ? [devtools()] : []),
 		// this is the plugin that enables path aliases
 		viteTsConfigPaths({
 			projects: ["./tsconfig.json"],
@@ -16,7 +18,6 @@ const config = defineConfig(({ mode }) => ({
 		tanstackStart(),
 		nitro({ preset: "bun" }),
 		viteReact(),
-		...(mode === "development" ? [devtools()] : []),
 	],
 }));
 
