@@ -125,7 +125,8 @@ function PrivacyPolicy() {
 				<LegalList>
 					<li>
 						Údaje o účtu, tréninková data a údaje v profilu uchováváme po dobu existence vašeho
-						účtu. Po zrušení účtu je smažeme nejpozději do 30 dnů.
+						účtu. Účet můžete kdykoli smazat v profilu webové aplikace, data se tím okamžitě
+						odstraní. Ze záloh zmizí nejpozději do 30 dnů.
 					</li>
 					<li>Přihlašovací relace a s nimi spojená IP adresa a user agent se mažou po jejich vypršení.</li>
 					<li>Korespondenci s vámi uchováváme po dobu nezbytnou k vyřízení dotazu či žádosti.</li>
@@ -158,14 +159,17 @@ function PrivacyPolicy() {
 					<li>na opravu nepřesných údajů,</li>
 					<li>na výmaz údajů (včetně zrušení celého účtu),</li>
 					<li>na omezení zpracování,</li>
-					<li>na přenositelnost údajů (export ve strojově čitelném formátu),</li>
+					<li>
+						na přenositelnost údajů: kopii všech svých dat ve formátu JSON si můžete kdykoli stáhnout
+						v profilu webové aplikace (tlačítko „Stáhnout moje data“),
+					</li>
 					<li>vznést námitku proti zpracování založenému na oprávněném zájmu,</li>
 					<li>kdykoli odvolat udělený souhlas, aniž by tím byla dotčena zákonnost předchozího zpracování.</li>
 				</LegalList>
 				<p>
 					Svá práva můžete uplatnit e-mailem na {mail}. Na žádost odpovíme bez zbytečného odkladu,
-					nejpozději do jednoho měsíce. Většinu údajů můžete také sami upravit nebo smazat přímo
-					v aplikaci.
+					nejpozději do jednoho měsíce. Svůj účet včetně všech dat můžete také sami smazat
+					v profilu webové aplikace a své jméno a údaje v profilu přímo v aplikaci upravit.
 				</p>
 				<p>
 					Pokud se domníváte, že zpracování vašich údajů porušuje právní předpisy, máte právo podat

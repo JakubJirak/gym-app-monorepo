@@ -63,6 +63,11 @@ export const editUserDescription = mutation({
 		// Rate limiting
 		await rateLimiter.limit(ctx, "updateDescription", { key: userId, throws: true });
 
+		const existing = await ctx.db.get(args.descriptionId);
+		if (!existing || existing.userId !== userId) {
+			throw new Error("Unauthorized");
+		}
+
 		await ctx.db.patch(args.descriptionId, {
 			description: args.description,
 		});

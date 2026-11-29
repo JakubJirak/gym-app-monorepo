@@ -4,6 +4,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LoaderCircle } from "lucide-react";
 import { Suspense } from "react";
 import Header from "@/components/Header.tsx";
+import DeleteAccount from "@/components/profil/DeleteAccount";
+import ExportData from "@/components/profil/ExportData";
 import UserAccInfo from "@/components/profil/UserAccInfo";
 import UserDescription from "@/components/profil/UserDescription";
 import UserSetGoals from "@/components/profil/UserSetGoals";
@@ -49,6 +51,10 @@ function ProfileContent() {
 			<UserWeightInput weightData={profile.weight} />
 			<Separator />
 			<UserSetGoals goals={profile.goals} />
+			<Separator />
+			<ExportData />
+			<Separator />
+			<DeleteAccount />
 		</div>
 	);
 }
