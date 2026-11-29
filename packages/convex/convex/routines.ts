@@ -1,8 +1,11 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { type MutationCtx, mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { rateLimiter } from "./rateLimit";
+
+const MAX_WORKOUT_NAME_LENGTH = 100;
+const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 async function assertOwnedFilter(ctx: MutationCtx, filterId: Id<"filters">, userId: string) {
 	const filter = await ctx.db.get(filterId);
@@ -414,6 +417,16 @@ export const createWorkoutFromRoutine = mutation({
 		}
 		const userId = user._id;
 
+		await rateLimiter.limit(ctx, "addWorkout", { key: userId, throws: true });
+
+		const name = args.name.trim();
+		if (name.length > MAX_WORKOUT_NAME_LENGTH) {
+			throw new ConvexError(`Název tréninku může mít nejvýše ${MAX_WORKOUT_NAME_LENGTH} znaků`);
+		}
+		if (!ISO_DATE_REGEX.test(args.workoutDate)) {
+			throw new ConvexError("Neplatné datum tréninku");
+		}
+
 		// Get the routine with its filter
 		const routine = await ctx.db.get(args.routineId);
 		if (!routine || routine.userId !== userId) {
@@ -423,7 +436,7 @@ export const createWorkoutFromRoutine = mutation({
 		// Create the workout
 		const workoutId = await ctx.db.insert("workouts", {
 			userId,
-			name: args.name,
+			name,
 			workoutDate: args.workoutDate,
 			filterId: routine.filterId,
 			isShared: false,

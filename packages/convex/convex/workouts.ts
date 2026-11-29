@@ -655,17 +655,18 @@ export const getSharedWorkoutById = query({
 			const sets = allSets[index];
 			const sortedSets = sets.sort((a, b) => a.order - b.order);
 
+			// Public payload: never spread documents here, they carry the author's userId.
 			return {
 				_id: we._id,
 				exercise: exercise
 					? {
-							...exercise,
+							_id: exercise._id,
+							name: exercise.name,
 							muscleGroup: muscleGroupMap.get(exercise.muscleGroupId) || null,
 						}
 					: null,
 				note: we.note,
 				order: we.order,
-				workoutId: we.workoutId,
 				sets: sortedSets.map((set) => ({
 					_id: set._id,
 					reps: set.reps,
@@ -683,7 +684,6 @@ export const getSharedWorkoutById = query({
 			authorName,
 			filter: filter
 				? {
-						_id: filter._id,
 						name: filter.name,
 						color: filter.color,
 					}

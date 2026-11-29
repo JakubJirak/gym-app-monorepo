@@ -2,24 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { rateLimiter } from "./rateLimit";
-
-const normalizeNumber = (value: string, field: string) => {
-	const number = Number(value);
-	if (!Number.isFinite(number) || number < 10 || number > 500) {
-		throw new ConvexError(`${field} must be between 10 and 500`);
-	}
-
-	return number.toString();
-};
-
-const normalizeDescription = (value: string) => {
-	const description = value.trim();
-	if (!description || description.length > 200) {
-		throw new ConvexError("Description must contain between 1 and 200 characters");
-	}
-
-	return description;
-};
+import { normalizeDescription, normalizeNumber } from "./validation";
 
 export const getProfileOverview = query({
 	args: {},

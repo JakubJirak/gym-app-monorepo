@@ -1,7 +1,8 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
 import { rateLimiter } from "./rateLimit";
+import { validateLegacyNumberString } from "./validation";
 
 export const getUserGoals = query({
 	args: {},
@@ -35,19 +36,30 @@ export const addUserGoals = mutation({
 	handler: async (ctx, args) => {
 		const user = await authComponent.getAuthUser(ctx);
 		if (!user) {
-			return null; // Uživatel není přihlášen
+			throw new ConvexError("Unauthorized");
 		}
 		const userId = user._id;
 
 		// Rate limiting
 		await rateLimiter.limit(ctx, "addUserGoal", { key: userId, throws: true });
 
-		await ctx.db.insert("userGoals", {
-			userId,
-			bench: args.bench,
-			squat: args.squat,
-			deadlift: args.deadlift,
-		});
+		const goals = {
+			bench: validateLegacyNumberString(args.bench, "Bench"),
+			squat: validateLegacyNumberString(args.squat, "Squat"),
+			deadlift: validateLegacyNumberString(args.deadlift, "Deadlift"),
+		};
+
+		// Upsert: a user has at most one goals row.
+		const existing = await ctx.db
+			.query("userGoals")
+			.withIndex("by_userId", (q) => q.eq("userId", userId))
+			.first();
+		if (existing) {
+			await ctx.db.patch(existing._id, goals);
+			return "Goals updated successfully";
+		}
+
+		await ctx.db.insert("userGoals", { userId, ...goals });
 
 		return "Goals added successfully";
 	},
@@ -63,7 +75,7 @@ export const updateUserGoals = mutation({
 	handler: async (ctx, args) => {
 		const user = await authComponent.getAuthUser(ctx);
 		if (!user) {
-			return null; // Uživatel není přihlášen
+			throw new ConvexError("Unauthorized");
 		}
 		const userId = user._id;
 
@@ -79,9 +91,9 @@ export const updateUserGoals = mutation({
 		}
 
 		await ctx.db.patch(args.goalId, {
-			bench: args.bench,
-			squat: args.squat,
-			deadlift: args.deadlift,
+			bench: validateLegacyNumberString(args.bench, "Bench"),
+			squat: validateLegacyNumberString(args.squat, "Squat"),
+			deadlift: validateLegacyNumberString(args.deadlift, "Deadlift"),
 		});
 
 		return "Goals updated successfully";

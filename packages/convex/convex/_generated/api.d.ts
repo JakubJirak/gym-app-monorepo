@@ -28,6 +28,7 @@ import type * as tips from "../tips.js";
 import type * as userData from "../userData.js";
 import type * as userGoals from "../userGoals.js";
 import type * as userWeights from "../userWeights.js";
+import type * as validation from "../validation.js";
 import type * as workoutExercises from "../workoutExercises.js";
 import type * as workouts from "../workouts.js";
 
@@ -58,6 +59,7 @@ declare const fullApi: ApiFromModules<{
   userData: typeof userData;
   userGoals: typeof userGoals;
   userWeights: typeof userWeights;
+  validation: typeof validation;
   workoutExercises: typeof workoutExercises;
   workouts: typeof workouts;
 }>;
