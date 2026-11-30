@@ -28,7 +28,7 @@ export const getUserRoutineSummaries = query({
 		})
 	),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}
@@ -81,7 +81,7 @@ export const getRoutineDetail = query({
 		v.null()
 	),
 	handler: async (ctx, { routineId }) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return null;
 		}
@@ -151,7 +151,7 @@ export const getMobileRoutineSummaries = query({
 		})
 	),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}

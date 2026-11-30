@@ -41,7 +41,7 @@ export const getProfileOverview = query({
 		v.null()
 	),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return null;
 		}
@@ -208,7 +208,7 @@ export const getMobileProfileOverview = query({
 		v.null()
 	),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return null;
 		}

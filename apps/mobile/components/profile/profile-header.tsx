@@ -30,7 +30,7 @@ export default function ProfileHeader({ text }: { text: string }) {
 				<Pressable className="flex-1" onPress={closeMenu} />
 
 				<View className="absolute top-12 right-4 z-50 min-w-40 overflow-hidden rounded-xl bg-darker px-2 py-2 shadow-md">
-					{/* <TouchableOpacity
+					<TouchableOpacity
 						className="flex flex-row items-center gap-3 px-3 py-3"
 						onPress={() => {
 							router.navigate("/profile/settings");
@@ -38,8 +38,8 @@ export default function ProfileHeader({ text }: { text: string }) {
 						}}
 					>
 						<Ionicons color={COLORS.accent} name="settings-outline" size={20} />
-						<Text className="text-lg text-text">Nastavení</Text>
-					</TouchableOpacity> */}
+						<Text className="text-lg text-text">Účet a soukromí</Text>
+					</TouchableOpacity>
 
 					<TouchableOpacity
 						className="flex flex-row items-center gap-3 px-3 py-3"

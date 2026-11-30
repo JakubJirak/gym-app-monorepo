@@ -5,7 +5,9 @@ import { KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View
 import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
 import { COLORS } from "@/constants/COLORS";
+import { WEB_URL } from "@/constants/links";
 import { authClient } from "@/src/lib/auth-client";
+import { openLink } from "@/src/lib/open-link";
 
 const signInSchema = z.object({
 	email: z.string().email("Zadejte platný email").max(60, "Email je příliš dlouhý"),
@@ -131,6 +133,9 @@ export default function SignIn() {
 								</TouchableOpacity>
 							)}
 						</form.Subscribe>
+						<TouchableOpacity onPress={() => openLink(`${WEB_URL}/forgot-password`)}>
+							<Text className="text-center text-accent text-sm">Zapomněli jste heslo?</Text>
+						</TouchableOpacity>
 						<View className="mx-auto flex-row gap-1.5">
 							<Text className="text-white">Nemáte účet?</Text>
 							<Link href="/sign-up">

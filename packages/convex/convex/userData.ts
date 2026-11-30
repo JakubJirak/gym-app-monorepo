@@ -134,7 +134,7 @@ const toIso = (timestamp: number) => new Date(timestamp).toISOString();
 export const exportMyData = query({
 	args: {},
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return null;
 		}

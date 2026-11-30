@@ -133,7 +133,8 @@ function TermsOfService() {
 
 			<LegalSection heading="8. Zrušení účtu">
 				<p>
-					Účet můžete kdykoli smazat v profilu webové aplikace (po zadání hesla), případně
+					Účet můžete kdykoli smazat v profilu webové aplikace nebo v mobilní aplikaci (Profil →
+					Účet a soukromí) po zadání hesla, případně
 					žádostí zaslanou na {mail}. Smazáním účtu se trvale odstraní i všechna vaše data, ze záloh
 					zmizí nejpozději do 30 dnů. Provozovatel může účet zrušit nebo zablokovat, pokud uživatel závažně nebo opakovaně
 					porušuje tyto podmínky.

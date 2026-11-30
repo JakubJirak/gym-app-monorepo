@@ -38,7 +38,7 @@ export const getUserWorkoutSummaries = query({
 		})
 	),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}
@@ -82,7 +82,7 @@ export const getUserWorkoutPage = query({
 		filterId: v.optional(v.id("filters")),
 	},
 	handler: async (ctx, { paginationOpts, filterId }) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return {
 				page: [],
@@ -124,7 +124,7 @@ export const getWorkoutDatesInRange = query({
 	},
 	returns: v.array(v.string()),
 	handler: async (ctx, { startDate, endDate }) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}
@@ -160,7 +160,7 @@ export const getWorkoutsByDate = query({
 		})
 	),
 	handler: async (ctx, { workoutDate }) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}
@@ -225,7 +225,7 @@ export const getCalendarData = query({
 		),
 	}),
 	handler: async (ctx, { startDate, endDate, selectedDate }) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return {
 				calendar: { startDate, endDate, workoutDates: [] },
@@ -319,7 +319,7 @@ export const getHomeOverview = query({
 			},
 		};
 
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return emptyOverview;
 		}

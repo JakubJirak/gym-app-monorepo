@@ -5,7 +5,9 @@ import { KeyboardAvoidingView, ScrollView, Text, TextInput, TouchableOpacity, Vi
 import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
 import { COLORS } from "@/constants/COLORS";
+import { LINKS } from "@/constants/links";
 import { authClient } from "@/src/lib/auth-client";
+import { openLink } from "@/src/lib/open-link";
 
 const signUpSchema = z
 	.object({
@@ -37,6 +39,8 @@ export default function SignUp() {
 					email: value.email,
 					password: value.password,
 					name: value.name,
+					// The verification email is sent right after sign-up; its link opens the web profile.
+					callbackURL: LINKS.emailVerified,
 				},
 				{
 					onRequest: () => {
@@ -182,6 +186,17 @@ export default function SignUp() {
 								</TouchableOpacity>
 							)}
 						</form.Subscribe>
+						<Text className="-mt-2 text-center text-muted text-sm leading-5">
+							Vytvořením účtu souhlasíte s{" "}
+							<Text className="text-accent" onPress={() => openLink(LINKS.terms)}>
+								podmínkami užití
+							</Text>{" "}
+							a berete na vědomí{" "}
+							<Text className="text-accent" onPress={() => openLink(LINKS.privacy)}>
+								zásady ochrany osobních údajů
+							</Text>
+							.
+						</Text>
 						<View className="mx-auto flex-row gap-1.5">
 							<Text className="text-white">Už máte účet?</Text>
 							<Link href="/sign-in">
