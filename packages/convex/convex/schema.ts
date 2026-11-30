@@ -60,6 +60,16 @@ export default defineSchema({
 		weight: v.string(),
 	}).index("by_userId", ["userId"]),
 
+	// Body weight history: at most one entry per user and day (see bodyWeights.ts).
+	// The latest entry is mirrored into `userWeights`, which older app versions still read.
+	bodyWeights: defineTable({
+		userId: v.string(),
+		// ISO date "YYYY-MM-DD" (user's local day)
+		date: v.string(),
+		// kg, rounded to 1 decimal
+		weight: v.number(),
+	}).index("by_userId_date", ["userId", "date"]),
+
 	userDescription: defineTable({
 		userId: v.string(),
 		description: v.string(),

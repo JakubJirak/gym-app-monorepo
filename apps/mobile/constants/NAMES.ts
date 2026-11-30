@@ -32,5 +32,7 @@ export const NAMES = {
 		colorPicker: "colorPickerSheet",
 		deleteRoutine: "deleteRoutineSheet",
 		deleteTraining: "deleteTrainingSheet",
+		signOut: "signOutSheet",
+		bodyWeight: "bodyWeightSheet",
 	},
 } as const;

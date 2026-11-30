@@ -9,6 +9,7 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as bodyWeights from "../bodyWeights.js";
 import type * as crons from "../crons.js";
 import type * as description from "../description.js";
 import type * as emails from "../emails.js";
@@ -40,6 +41,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  bodyWeights: typeof bodyWeights;
   crons: typeof crons;
   description: typeof description;
   emails: typeof emails;

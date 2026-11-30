@@ -25,7 +25,12 @@ export default function Popis() {
 
 		Keyboard.dismiss();
 		await setUserDescription({ description: trimmed });
-		router.push("/(auth)/(tabs)/profile");
+		// Opened from "Účet a soukromí" – go back there.
+		if (router.canGoBack()) {
+			router.back();
+		} else {
+			router.replace("/profile/settings");
+		}
 	};
 
 	return (

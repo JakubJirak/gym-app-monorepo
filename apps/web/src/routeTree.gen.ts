@@ -19,6 +19,7 @@ import { Route as RegisterIndexRouteImport } from './routes/register/index'
 import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as SharedTrainingIdRouteImport } from './routes/shared/$trainingId'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as AuthVahaIndexRouteImport } from './routes/_auth/vaha/index'
 import { Route as AuthTreninkyIndexRouteImport } from './routes/_auth/treninky/index'
 import { Route as AuthStatistikyIndexRouteImport } from './routes/_auth/statistiky/index'
 import { Route as AuthRutinyIndexRouteImport } from './routes/_auth/rutiny/index'
@@ -29,6 +30,7 @@ import { Route as AuthKategorieIndexRouteImport } from './routes/_auth/kategorie
 import { Route as AuthKalendarIndexRouteImport } from './routes/_auth/kalendar/index'
 import { Route as AuthCvikyIndexRouteImport } from './routes/_auth/cviky/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as AuthVahaHistorieRouteImport } from './routes/_auth/vaha/historie'
 import { Route as AuthTreninkyTrainingIdRouteImport } from './routes/_auth/treninky/$trainingId'
 import { Route as AuthRutinyRoutineIdRouteImport } from './routes/_auth/rutiny/$routineId'
 
@@ -81,6 +83,11 @@ const ApiHealthRoute = ApiHealthRouteImport.update({
   path: '/api/health',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthVahaIndexRoute = AuthVahaIndexRouteImport.update({
+  id: '/vaha/',
+  path: '/vaha/',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthTreninkyIndexRoute = AuthTreninkyIndexRouteImport.update({
   id: '/treninky/',
   path: '/treninky/',
@@ -131,6 +138,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthVahaHistorieRoute = AuthVahaHistorieRouteImport.update({
+  id: '/vaha/historie',
+  path: '/vaha/historie',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthTreninkyTrainingIdRoute = AuthTreninkyTrainingIdRouteImport.update({
   id: '/treninky/$trainingId',
   path: '/treninky/$trainingId',
@@ -154,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/register/': typeof RegisterIndexRoute
   '/rutiny/$routineId': typeof AuthRutinyRoutineIdRoute
   '/treninky/$trainingId': typeof AuthTreninkyTrainingIdRoute
+  '/vaha/historie': typeof AuthVahaHistorieRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/cviky/': typeof AuthCvikyIndexRoute
   '/kalendar/': typeof AuthKalendarIndexRoute
@@ -164,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/rutiny/': typeof AuthRutinyIndexRoute
   '/statistiky/': typeof AuthStatistikyIndexRoute
   '/treninky/': typeof AuthTreninkyIndexRoute
+  '/vaha/': typeof AuthVahaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -177,6 +191,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterIndexRoute
   '/rutiny/$routineId': typeof AuthRutinyRoutineIdRoute
   '/treninky/$trainingId': typeof AuthTreninkyTrainingIdRoute
+  '/vaha/historie': typeof AuthVahaHistorieRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/cviky': typeof AuthCvikyIndexRoute
   '/kalendar': typeof AuthKalendarIndexRoute
@@ -187,6 +202,7 @@ export interface FileRoutesByTo {
   '/rutiny': typeof AuthRutinyIndexRoute
   '/statistiky': typeof AuthStatistikyIndexRoute
   '/treninky': typeof AuthTreninkyIndexRoute
+  '/vaha': typeof AuthVahaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -202,6 +218,7 @@ export interface FileRoutesById {
   '/register/': typeof RegisterIndexRoute
   '/_auth/rutiny/$routineId': typeof AuthRutinyRoutineIdRoute
   '/_auth/treninky/$trainingId': typeof AuthTreninkyTrainingIdRoute
+  '/_auth/vaha/historie': typeof AuthVahaHistorieRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_auth/cviky/': typeof AuthCvikyIndexRoute
   '/_auth/kalendar/': typeof AuthKalendarIndexRoute
@@ -212,6 +229,7 @@ export interface FileRoutesById {
   '/_auth/rutiny/': typeof AuthRutinyIndexRoute
   '/_auth/statistiky/': typeof AuthStatistikyIndexRoute
   '/_auth/treninky/': typeof AuthTreninkyIndexRoute
+  '/_auth/vaha/': typeof AuthVahaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -227,6 +245,7 @@ export interface FileRouteTypes {
     | '/register/'
     | '/rutiny/$routineId'
     | '/treninky/$trainingId'
+    | '/vaha/historie'
     | '/api/auth/$'
     | '/cviky/'
     | '/kalendar/'
@@ -237,6 +256,7 @@ export interface FileRouteTypes {
     | '/rutiny/'
     | '/statistiky/'
     | '/treninky/'
+    | '/vaha/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -250,6 +270,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/rutiny/$routineId'
     | '/treninky/$trainingId'
+    | '/vaha/historie'
     | '/api/auth/$'
     | '/cviky'
     | '/kalendar'
@@ -260,6 +281,7 @@ export interface FileRouteTypes {
     | '/rutiny'
     | '/statistiky'
     | '/treninky'
+    | '/vaha'
   id:
     | '__root__'
     | '/'
@@ -274,6 +296,7 @@ export interface FileRouteTypes {
     | '/register/'
     | '/_auth/rutiny/$routineId'
     | '/_auth/treninky/$trainingId'
+    | '/_auth/vaha/historie'
     | '/api/auth/$'
     | '/_auth/cviky/'
     | '/_auth/kalendar/'
@@ -284,6 +307,7 @@ export interface FileRouteTypes {
     | '/_auth/rutiny/'
     | '/_auth/statistiky/'
     | '/_auth/treninky/'
+    | '/_auth/vaha/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -372,6 +396,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth/vaha/': {
+      id: '/_auth/vaha/'
+      path: '/vaha'
+      fullPath: '/vaha/'
+      preLoaderRoute: typeof AuthVahaIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/treninky/': {
       id: '/_auth/treninky/'
       path: '/treninky'
@@ -442,6 +473,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth/vaha/historie': {
+      id: '/_auth/vaha/historie'
+      path: '/vaha/historie'
+      fullPath: '/vaha/historie'
+      preLoaderRoute: typeof AuthVahaHistorieRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/treninky/$trainingId': {
       id: '/_auth/treninky/$trainingId'
       path: '/treninky/$trainingId'
@@ -462,6 +500,7 @@ declare module '@tanstack/react-router' {
 interface AuthRouteChildren {
   AuthRutinyRoutineIdRoute: typeof AuthRutinyRoutineIdRoute
   AuthTreninkyTrainingIdRoute: typeof AuthTreninkyTrainingIdRoute
+  AuthVahaHistorieRoute: typeof AuthVahaHistorieRoute
   AuthCvikyIndexRoute: typeof AuthCvikyIndexRoute
   AuthKalendarIndexRoute: typeof AuthKalendarIndexRoute
   AuthKategorieIndexRoute: typeof AuthKategorieIndexRoute
@@ -471,11 +510,13 @@ interface AuthRouteChildren {
   AuthRutinyIndexRoute: typeof AuthRutinyIndexRoute
   AuthStatistikyIndexRoute: typeof AuthStatistikyIndexRoute
   AuthTreninkyIndexRoute: typeof AuthTreninkyIndexRoute
+  AuthVahaIndexRoute: typeof AuthVahaIndexRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthRutinyRoutineIdRoute: AuthRutinyRoutineIdRoute,
   AuthTreninkyTrainingIdRoute: AuthTreninkyTrainingIdRoute,
+  AuthVahaHistorieRoute: AuthVahaHistorieRoute,
   AuthCvikyIndexRoute: AuthCvikyIndexRoute,
   AuthKalendarIndexRoute: AuthKalendarIndexRoute,
   AuthKategorieIndexRoute: AuthKategorieIndexRoute,
@@ -485,6 +526,7 @@ const AuthRouteChildren: AuthRouteChildren = {
   AuthRutinyIndexRoute: AuthRutinyIndexRoute,
   AuthStatistikyIndexRoute: AuthStatistikyIndexRoute,
   AuthTreninkyIndexRoute: AuthTreninkyIndexRoute,
+  AuthVahaIndexRoute: AuthVahaIndexRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

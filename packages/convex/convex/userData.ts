@@ -9,7 +9,7 @@ import { authComponent } from "./auth";
  * tables `user`, `session` and `account`, which Better Auth deletes itself).
  *
  * - owned directly via `userId`: workouts, exercises, filters, routines, userGoals,
- *   userWeights, userDescription
+ *   userWeights, userDescription, bodyWeights (index by_userId_date, deleted separately)
  * - owned through a parent: workoutExercises -> sets (via workouts),
  *   routinesExercises (via routines)
  *
@@ -99,6 +99,18 @@ export const deleteAllUserData = internalMutation({
 			budget -= await deleteRoutinesBatch(ctx, userId, budget);
 		}
 
+		if (budget > 0) {
+			// bodyWeights has a compound index (userId, date), so it isn't in DIRECT_TABLES.
+			const entries = await ctx.db
+				.query("bodyWeights")
+				.withIndex("by_userId_date", (q) => q.eq("userId", userId))
+				.take(budget);
+			for (const entry of entries) {
+				await ctx.db.delete(entry._id);
+			}
+			budget -= entries.length;
+		}
+
 		for (const table of DIRECT_TABLES) {
 			if (budget <= 0) {
 				break;
@@ -139,8 +151,18 @@ export const exportMyData = query({
 			return null;
 		}
 		const userId = user._id;
-		const [workouts, exercises, filters, routines, goals, weight, description, muscleGroups, sessions] =
-			await Promise.all([
+		const [
+			workouts,
+			exercises,
+			filters,
+			routines,
+			goals,
+			weight,
+			description,
+			muscleGroups,
+			sessions,
+			bodyWeightHistory,
+		] = await Promise.all([
 				ctx.db
 					.query("workouts")
 					.withIndex("by_userId", (q) => q.eq("userId", userId))
@@ -175,6 +197,10 @@ export const exportMyData = query({
 					where: [{ field: "userId", operator: "eq", value: userId }],
 					paginationOpts: { numItems: 1000, cursor: null },
 				}),
+				ctx.db
+					.query("bodyWeights")
+					.withIndex("by_userId_date", (q) => q.eq("userId", userId))
+					.collect(),
 			]);
 
 		// Workouts can also use the shared default exercises, so resolve names lazily.
@@ -260,6 +286,7 @@ export const exportMyData = query({
 				bodyWeightKg: weight?.weight ?? null,
 				goalsKg: goals ? { squat: goals.squat, bench: goals.bench, deadlift: goals.deadlift } : null,
 			},
+			bodyWeightHistory: bodyWeightHistory.map((entry) => ({ date: entry.date, weightKg: entry.weight })),
 			categories: filters.map((filter) => ({ id: filter._id, name: filter.name, color: filter.color })),
 			customExercises: exercises.map((exercise) => ({
 				id: exercise._id,

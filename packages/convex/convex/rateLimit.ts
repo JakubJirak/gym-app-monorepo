@@ -75,6 +75,10 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
 	updateUserWeight: { kind: "token bucket", rate: 10, period: MINUTE },
 	deleteUserWeight: { kind: "token bucket", rate: 10, period: MINUTE },
 
+	// Body weight history
+	upsertBodyWeight: { kind: "token bucket", rate: 20, period: MINUTE },
+	deleteBodyWeight: { kind: "token bucket", rate: 20, period: MINUTE },
+
 	// Description endpoints
 	getDescription: { kind: "token bucket", rate: 10, period: MINUTE },
 	updateDescription: { kind: "token bucket", rate: 10, period: MINUTE },

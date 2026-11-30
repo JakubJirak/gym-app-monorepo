@@ -6,6 +6,7 @@ import LastTraining from "@/components/home/last-training";
 import QuickLinks from "@/components/home/quick-links";
 import Tip from "@/components/home/tip";
 import WeeklyStats from "@/components/home/weekly-stats";
+import WeightReminder from "@/components/home/weight-reminder";
 import WelcomeMessage from "@/components/home/welcome-message";
 import { COLORS } from "@/constants/COLORS";
 import { toLocalISODateString } from "@/src/utils/date-utils";
@@ -31,8 +32,9 @@ export default function Index() {
 			: "skip"
 	);
 	const tips = useQuery(api.tips.getTips, isFocused ? {} : "skip");
+	const latestWeight = useQuery(api.bodyWeights.latest, isFocused ? {} : "skip");
 
-	if (homeOverview === undefined || tips === undefined) {
+	if (homeOverview === undefined || tips === undefined || latestWeight === undefined) {
 		return (
 			<View className="flex-1 items-center justify-center bg-primary">
 				<ActivityIndicator color={COLORS.accent} size="large" />
@@ -44,8 +46,8 @@ export default function Index() {
 		<ScrollView className="flex flex-1 bg-primary px-4 pt-4" showsVerticalScrollIndicator={false}>
 			<View className="flex-1 gap-10 pb-8">
 				<WelcomeMessage />
-				<Tip tips={tips} />
 				<WeeklyStats currentWeek={homeOverview.currentWeek} />
+				<WeightReminder latest={latestWeight} />
 				{homeOverview.lastWorkout ? (
 					<LastTraining
 						workoutDate={homeOverview.lastWorkout.workoutDate}
@@ -54,6 +56,7 @@ export default function Index() {
 				) : (
 					<EmptyTrainings />
 				)}
+				<Tip tips={tips} />
 				<QuickLinks />
 			</View>
 		</ScrollView>

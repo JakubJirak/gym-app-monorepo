@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { TableProperties, Trophy } from "lucide-react";
+import { Scale, TableProperties, Trophy } from "lucide-react";
 import { FaRegCalendarAlt } from "react-icons/fa";
 import { FaUser } from "react-icons/fa6";
 import { GiWeightLiftingUp } from "react-icons/gi";
@@ -37,6 +37,12 @@ const Navigation = () => (
 			<Card className="flex flex-row items-center p-3.5">
 				<Trophy size={35} />
 				<p className="text-xl">POWERLIFTING</p>
+			</Card>
+		</Link>
+		<Link to={"/vaha"}>
+			<Card className="flex flex-row items-center p-3.5">
+				<Scale size={35} />
+				<p className="text-xl">VÁHA</p>
 			</Card>
 		</Link>
 		<Link to={"/cviky"}>
