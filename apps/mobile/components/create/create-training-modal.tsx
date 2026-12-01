@@ -3,7 +3,8 @@ import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Text, View } from "react-native";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { toLocalISODateString } from "@/src/utils/date-utils";
@@ -44,16 +45,13 @@ export default function CreateTrainingModal({ onDismiss }: { onDismiss: () => vo
 			detents={[0.6, 1]}
 			dimmedDetentIndex={0.1}
 			footer={
-				<TouchableOpacity
-					className="mb-6 flex-row items-center justify-center rounded-2xl px-4 py-3"
+				<PrimaryButton
+					className="mb-6"
 					disabled={isDisabled}
+					icon="add"
+					label="Vytvořit trénink"
 					onPress={createTraining}
-					style={{ backgroundColor: isDisabled ? COLORS.disabled : COLORS.accent }}
-				>
-					<Ionicons color="white" name="add" size={28} />
-					<Text className="px-2 py-1 text-center font-bold text-lg text-text">Vytvořit</Text>
-					<Text className="-ml-0.5 text-center font-bold text-lg text-text">trénink</Text>
-				</TouchableOpacity>
+				/>
 			}
 			footerStyle={{ paddingHorizontal: 16 }}
 			name={NAMES.sheets.createTraining}

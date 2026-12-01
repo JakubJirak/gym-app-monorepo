@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { type MutationCtx, mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
@@ -457,5 +457,98 @@ export const createWorkoutFromRoutine = mutation({
 		}
 
 		return { workoutId };
+	},
+});
+
+/** Routines for the home screen quick start: all of them except those the user hid. */
+export const getHomeRoutines = query({
+	args: {},
+	returns: v.array(
+		v.object({
+			_id: v.id("routines"),
+			name: v.string(),
+			weekdays: v.array(v.number()),
+			filter: v.union(v.object({ name: v.string(), color: v.string() }), v.null()),
+		})
+	),
+	handler: async (ctx) => {
+		const user = await authComponent.safeGetAuthUser(ctx);
+		if (!user) {
+			return [];
+		}
+		const routines = (
+			await ctx.db
+				.query("routines")
+				.withIndex("by_userId", (q) => q.eq("userId", user._id))
+				.collect()
+		).filter((routine) => !routine.hideFromHome);
+
+		const filterIds = [...new Set(routines.map((routine) => routine.filterId))];
+		const filters = await Promise.all(filterIds.map((filterId) => ctx.db.get(filterId)));
+		const filtersById = new Map(
+			filters
+				.filter((filter): filter is NonNullable<typeof filter> => filter !== null)
+				.map((filter) => [filter._id, filter])
+		);
+
+		return routines.map((routine) => {
+			const filter = filtersById.get(routine.filterId);
+			return {
+				_id: routine._id,
+				name: routine.name,
+				weekdays: routine.weekdays ?? [],
+				filter: filter ? { name: filter.name, color: filter.color } : null,
+			};
+		});
+	},
+});
+
+/** Sets the weekdays (ISO 1–7) the routine is usually trained on. */
+export const setRoutineWeekdays = mutation({
+	args: {
+		routineId: v.id("routines"),
+		weekdays: v.array(v.number()),
+	},
+	returns: v.null(),
+	handler: async (ctx, { routineId, weekdays }) => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			throw new Error("Unauthorized");
+		}
+		await rateLimiter.limit(ctx, "updateRoutine", { key: user._id, throws: true });
+
+		const routine = await ctx.db.get(routineId);
+		if (!routine || routine.userId !== user._id) {
+			throw new Error("Unauthorized");
+		}
+		if (weekdays.some((day) => !Number.isInteger(day) || day < 1 || day > 7)) {
+			throw new ConvexError("Neplatný den v týdnu");
+		}
+
+		await ctx.db.patch(routineId, { weekdays: [...new Set(weekdays)].sort((a, b) => a - b) });
+		return null;
+	},
+});
+
+/** Shows / hides the routine in the home screen quick start (shown by default). */
+export const setRoutineShowOnHome = mutation({
+	args: {
+		routineId: v.id("routines"),
+		show: v.boolean(),
+	},
+	returns: v.null(),
+	handler: async (ctx, { routineId, show }) => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			throw new Error("Unauthorized");
+		}
+		await rateLimiter.limit(ctx, "updateRoutine", { key: user._id, throws: true });
+
+		const routine = await ctx.db.get(routineId);
+		if (!routine || routine.userId !== user._id) {
+			throw new Error("Unauthorized");
+		}
+		await ctx.db.patch(routineId, { hideFromHome: !show });
+		return null;
 	},
 });

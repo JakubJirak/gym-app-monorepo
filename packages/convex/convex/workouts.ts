@@ -1,5 +1,5 @@
 import { paginationOptsValidator } from "convex/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { type MutationCtx, mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
@@ -583,6 +583,7 @@ export const getWorkoutById = query({
 			name: workout.name,
 			workoutDate: workout.workoutDate,
 			isShared: workout.isShared,
+			lockerNumber: workout.lockerNumber ?? null,
 			filter: filter
 				? {
 						_id: filter._id,
@@ -909,5 +910,35 @@ export const disableWorkoutSharing = mutation({
 		await ctx.db.patch(args.workoutId, {
 			isShared: false,
 		});
+	},
+});
+
+const LOCKER_NUMBER_REGEX = /^\d{1,3}$/;
+
+/** Sets (or with null / "" removes) the gym locker number of a training. Private: not in shared views. */
+export const setWorkoutLocker = mutation({
+	args: {
+		workoutId: v.id("workouts"),
+		lockerNumber: v.union(v.string(), v.null()),
+	},
+	returns: v.null(),
+	handler: async (ctx, { workoutId, lockerNumber }) => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			throw new Error("Unauthorized");
+		}
+		await rateLimiter.limit(ctx, "updateWorkout", { key: user._id, throws: true });
+
+		const workout = await ctx.db.get(workoutId);
+		if (!workout || workout.userId !== user._id) {
+			throw new Error("Unauthorized");
+		}
+
+		const value = lockerNumber?.trim() ?? "";
+		if (value !== "" && !LOCKER_NUMBER_REGEX.test(value)) {
+			throw new ConvexError("Číslo skříňky může mít 1 až 3 číslice");
+		}
+		await ctx.db.patch(workoutId, { lockerNumber: value === "" ? undefined : value });
+		return null;
 	},
 });

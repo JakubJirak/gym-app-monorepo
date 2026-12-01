@@ -34,5 +34,6 @@ export const NAMES = {
 		deleteTraining: "deleteTrainingSheet",
 		signOut: "signOutSheet",
 		bodyWeight: "bodyWeightSheet",
+		trainingLocker: "trainingLockerSheet",
 	},
 } as const;

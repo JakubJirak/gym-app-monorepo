@@ -23,7 +23,8 @@ const UserDescription = ({ description }: UserDescriptionProps) => {
 	const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 		const normalizedValue = value.trim();
-		if (!normalizedValue || isSaving) {
+		// Empty text removes the description.
+		if (isSaving) {
 			return;
 		}
 
@@ -58,13 +59,12 @@ const UserDescription = ({ description }: UserDescriptionProps) => {
 							id="profile-description"
 							maxLength={200}
 							onChange={(event) => setValue(event.target.value)}
-							required
 							value={value}
 						/>
 					</div>
 					<Button
 						aria-label="Uložit popis"
-						disabled={isSaving || !value.trim()}
+						disabled={isSaving}
 						size="icon"
 						type="submit"
 					>

@@ -2,9 +2,10 @@ import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { Pencil } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import DatePicker from "@/components/forms/date-picker";
 import FilterDropdown from "@/components/forms/filters-dropdown";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { toLocalISODateString } from "@/src/utils/date-utils";
@@ -86,17 +87,13 @@ export default function EditTrainingModal({
 			detents={[0.8, 1]}
 			dimmedDetentIndex={0.1}
 			footer={
-				<TouchableOpacity
-					className="mb-6 flex-row items-center justify-center rounded-2xl px-4 py-3"
+				<PrimaryButton
+					className="mb-6"
 					disabled={disabled}
+					icon={Pencil}
+					label="Upravit trénink"
 					onPress={handleEditTraining}
-					style={{
-						backgroundColor: disabled ? COLORS.disabled : COLORS.accent,
-					}}
-				>
-					<Pencil color="white" size={20} />
-					<Text className="px-2 py-1 text-center font-bold text-lg text-text">Upravit trénink</Text>
-				</TouchableOpacity>
+				/>
 			}
 			footerStyle={{ paddingHorizontal: 16 }}
 			name={sheetId}

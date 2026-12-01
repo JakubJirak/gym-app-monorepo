@@ -4,6 +4,7 @@ import { useMutation } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import DatePicker from "@/components/forms/date-picker";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { formatDate, toLocalISODateString } from "@/src/utils/date-utils";
@@ -98,17 +99,14 @@ export default function BodyWeightSheet({ entry, lastWeight, onDismiss, sheetNam
 							<Ionicons color="white" name="trash-outline" size={24} />
 						</TouchableOpacity>
 					)}
-					<TouchableOpacity
-						className="flex-1 flex-row items-center justify-center rounded-2xl px-4 py-3"
-						disabled={isSaving}
+					<PrimaryButton
+						className="flex-1"
+						disabled={!isValid}
+						icon="checkmark"
+						label={entry ? "Uložit" : "Zapsat váhu"}
+						loading={isSaving}
 						onPress={handleSave}
-						style={{ backgroundColor: isValid ? COLORS.accent : COLORS.disabled }}
-					>
-						<Ionicons color="white" name="checkmark" size={24} />
-						<Text className="px-2 py-1 font-bold text-lg text-text">
-							{entry ? "Uložit" : "Zapsat váhu"}
-						</Text>
-					</TouchableOpacity>
+					/>
 				</View>
 			)}
 			footerStyle={{ paddingHorizontal: 16 }}

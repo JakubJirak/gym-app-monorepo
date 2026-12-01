@@ -2,8 +2,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Text, View } from "react-native";
 import { ExercisePicker } from "@/components/forms/exercise-picker";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
@@ -78,17 +79,13 @@ export default function AddExerciseModal({ sheetVisible, setSheetVisible, traini
 			detents={[0.45, 0.7]}
 			dimmedDetentIndex={0.1}
 			footer={
-				<TouchableOpacity
-					className="mx-4 mb-6 flex-row items-center justify-center rounded-2xl px-4 py-3"
+				<PrimaryButton
+					className="mx-4 mb-6"
 					disabled={selectedId === undefined}
+					icon="add"
+					label="Přidat cvik"
 					onPress={handleAddExercise}
-					style={{
-						backgroundColor: selectedId === undefined ? COLORS.disabled : COLORS.accent,
-					}}
-				>
-					<Ionicons color="white" name="add" size={28} />
-					<Text className="px-2 py-1 text-center font-bold text-lg text-text">Přidat cvik</Text>
-				</TouchableOpacity>
+				/>
 			}
 			name={name}
 			onDidDismiss={() => {

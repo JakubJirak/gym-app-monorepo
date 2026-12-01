@@ -225,6 +225,7 @@ export const exportMyData = query({
 				name: workout.name || null,
 				category: filterNames.get(workout.filterId) ?? null,
 				isShared: workout.isShared,
+				lockerNumber: workout.lockerNumber ?? null,
 				createdAt: toIso(workout._creationTime),
 				exercises: await Promise.all(
 					workoutExercises
@@ -258,6 +259,8 @@ export const exportMyData = query({
 				id: routine._id,
 				name: routine.name,
 				category: filterNames.get(routine.filterId) ?? null,
+				weekdays: routine.weekdays ?? [],
+				showInQuickStart: !routine.hideFromHome,
 				exercises: await Promise.all(
 					routineExercises
 						.sort((a, b) => a.order - b.order)

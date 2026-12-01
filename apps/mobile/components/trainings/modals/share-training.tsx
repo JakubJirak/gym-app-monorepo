@@ -4,6 +4,7 @@ import { useMutation } from "convex/react";
 import { setStringAsync } from "expo-clipboard";
 import { Share2 } from "lucide-react-native";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { api } from "../../../../../packages/convex/convex/_generated/api";
@@ -71,18 +72,12 @@ export default function ShareTrainingModal({ trainingId, isShared, sheetName }: 
 			detents={[0.4, 0.6]}
 			dimmedDetentIndex={0.1}
 			footer={
-				<TouchableOpacity
-					className="mx-4 mb-6 flex-row items-center justify-center rounded-2xl px-4 py-3"
+				<PrimaryButton
+					className="mx-4 mb-6"
+					icon="share-social-outline"
+					label={isShared ? "Přestat sdílet" : "Sdílet trénink"}
 					onPress={handleToggleSharing}
-					style={{
-						backgroundColor: COLORS.accent,
-					}}
-				>
-					<Share2 color="white" size={18} />
-					<Text className="px-2 py-1 font-bold text-lg text-text">
-						{isShared ? "Přestat sdílet" : "Sdílet trenink"}
-					</Text>
-				</TouchableOpacity>
+				/>
 			}
 			name={sheetId}
 		>
@@ -90,7 +85,7 @@ export default function ShareTrainingModal({ trainingId, isShared, sheetName }: 
 				<View className="mb-4 flex-row items-center justify-center gap-2.5">
 					<Share2 color={COLORS.accent} size={20} />
 					<Text className="font-bold text-text text-xl">
-						{isShared ? "Přestat sdílet" : "Sdílet trenink"}
+						{isShared ? "Přestat sdílet" : "Sdílet trénink"}
 					</Text>
 				</View>
 

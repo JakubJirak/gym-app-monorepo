@@ -2,8 +2,9 @@ import { useMutation, useQuery } from "convex/react";
 import { router } from "expo-router";
 import { Pencil } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { Keyboard, KeyboardAvoidingView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, TextInput, View } from "react-native";
 import ComponentHeader from "@/components/component-header";
+import PrimaryButton from "@/components/primary-button";
 import { api } from "../../../../../../../packages/convex/convex/_generated/api";
 
 export default function Popis() {
@@ -18,11 +19,8 @@ export default function Popis() {
 	}, [userDescription]);
 
 	const handleEdit = async () => {
+		// Empty text removes the description.
 		const trimmed = description.trim();
-		if (trimmed === "") {
-			return;
-		}
-
 		Keyboard.dismiss();
 		await setUserDescription({ description: trimmed });
 		// Opened from "Účet a soukromí" – go back there.
@@ -48,13 +46,7 @@ export default function Popis() {
 					value={description}
 				/>
 			</View>
-			<TouchableOpacity
-				className="mt-auto mb-4 flex-row items-center justify-center gap-3 rounded-2xl bg-accent py-3"
-				onPress={handleEdit}
-			>
-				<Pencil color="white" size={22} />
-				<Text className="text-center font-semibold text-text text-xl">Uložit popis</Text>
-			</TouchableOpacity>
+			<PrimaryButton className="mt-auto mb-4" icon={Pencil} label="Uložit popis" onPress={handleEdit} />
 		</KeyboardAvoidingView>
 	);
 }

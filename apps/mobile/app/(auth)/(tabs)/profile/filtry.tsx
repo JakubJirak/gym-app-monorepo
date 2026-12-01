@@ -44,9 +44,11 @@ export default function Filtry() {
 						<ComponentHeader fallbackRoute="/(auth)/(tabs)/profile" text="Kategorie" />
 					</View>
 				}
-				renderItem={({ item }) => (
+				renderItem={({ item, index }) => (
 					<Filter
 						color={item.color}
+						isFirst={index === 0}
+						isLast={index === filtry.length - 1}
 						name={item.name}
 						onPress={() => openEditFilter(item)}
 						usageCount={item.usageCount}

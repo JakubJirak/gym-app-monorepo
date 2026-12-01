@@ -2,7 +2,8 @@ import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { Plus } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { api } from "../../../../../../packages/convex/convex/_generated/api";
@@ -110,17 +111,13 @@ export default function AddSetModal({ visible, setVisible, workoutExerciseId, cl
 			detents={[0.5, 0.7]}
 			dimmedDetentIndex={0.1}
 			footer={
-				<TouchableOpacity
-					className="mx-4 mb-6 flex-row items-center justify-center rounded-2xl px-4 py-3"
+				<PrimaryButton
+					className="mx-4 mb-6"
 					disabled={disabled}
+					icon="add"
+					label="Přidat sérii"
 					onPress={handleAddSet}
-					style={{
-						backgroundColor: disabled ? COLORS.disabled : COLORS.accent,
-					}}
-				>
-					<Plus color="white" size={20} />
-					<Text className="px-2 py-1 font-bold text-lg text-text">Přidat sérii</Text>
-				</TouchableOpacity>
+				/>
 			}
 			name={name}
 			onDidDismiss={handleDidDismiss}

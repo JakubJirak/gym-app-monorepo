@@ -5,10 +5,12 @@ import { COLORS } from "@/constants/COLORS";
 
 type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
 
-export function SettingsSection({ title, children }: { title: string; children: React.ReactNode }) {
+export function SettingsSection({ title, children }: { title?: string; children: React.ReactNode }) {
 	return (
 		<View className="gap-2">
-			<Text className="px-1 font-semibold text-muted text-sm uppercase tracking-wider">{title}</Text>
+			{title && (
+				<Text className="px-1 font-semibold text-muted text-sm uppercase tracking-wider">{title}</Text>
+			)}
 			<View className="overflow-hidden rounded-xl bg-secondary">{children}</View>
 		</View>
 	);
@@ -39,6 +41,8 @@ type SettingsRowProps = {
 	onPress?: () => void;
 	destructive?: boolean;
 	last?: boolean;
+	/** "lg" = taller row (profile navigation), default = settings list. */
+	size?: "default" | "lg";
 };
 
 function TrailingView({ trailing }: { trailing: Trailing }) {
@@ -62,7 +66,7 @@ function TrailingView({ trailing }: { trailing: Trailing }) {
 				<Ionicons
 					color={trailing.done ? "#4ade80" : COLORS.accent}
 					name={trailing.done ? "checkmark-circle" : trailing.icon}
-					size={22}
+					size={19}
 				/>
 			);
 		default:
@@ -80,6 +84,7 @@ export function SettingsRow({
 	onPress,
 	destructive,
 	last,
+	size = "default",
 }: SettingsRowProps) {
 	const disabled =
 		!onPress || trailing.type === "text" || (trailing.type === "action" && (trailing.done || trailing.loading));
@@ -87,7 +92,7 @@ export function SettingsRow({
 	return (
 		<TouchableOpacity
 			activeOpacity={0.7}
-			className={`flex-row items-center gap-4 px-4 py-4 ${last ? "" : "border-primary border-b"}`}
+			className={`flex-row items-center gap-4 ${size === "lg" ? "p-5" : "p-4"} ${last ? "" : "border-primary border-b"}`}
 			disabled={disabled}
 			onPress={onPress}
 		>

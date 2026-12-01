@@ -1,3 +1,4 @@
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { NotebookPen, Share2 } from "lucide-react-native";
 import { useContext, useState } from "react";
 import { FlatList, Text, View } from "react-native";
@@ -24,10 +25,16 @@ export default function TrainingById() {
 					ListHeaderComponent={() => (
 						<>
 							<View className="mt-3 flex-row items-center gap-2">
-								{workout.name !== "" && (
-									<View className="max-w-1/2 flex-row items-center gap-2">
-										<NotebookPen color={COLORS.muted} size={16} />
-										<Text className="text-muted text-sm">{workout.name}</Text>
+								{workout.lockerNumber && (
+									<View className="flex-row items-center gap-1.5">
+										<MaterialCommunityIcons
+											color={COLORS.muted}
+											name="locker"
+											size={19}
+										/>
+										<Text className="text-base text-muted">
+											{workout.lockerNumber}
+										</Text>
 									</View>
 								)}
 								<Text className="ml-auto rounded-full bg-secondary px-3 py-1.5 text-sm text-text">
@@ -55,6 +62,12 @@ export default function TrainingById() {
 									</View>
 								)}
 							</View>
+							{workout.name !== "" && (
+								<View className="mt-2 flex-row items-center gap-2">
+									<NotebookPen color={COLORS.muted} size={16} />
+									<Text className="flex-1 text-muted text-sm">{workout.name}</Text>
+								</View>
+							)}
 						</>
 					)}
 					maintainVisibleContentPosition={{
@@ -84,6 +97,7 @@ export default function TrainingById() {
 				exercises={workout.exercises.length}
 				id={workout._id}
 				isEdit={isEdit}
+				lockerNumber={workout.lockerNumber}
 				setIsEdit={setIsEdit}
 			/>
 		</>

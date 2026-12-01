@@ -1,9 +1,10 @@
 import { useForm } from "@tanstack/react-form";
 import { Link } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { LINKS } from "@/constants/links";
 import { authClient } from "@/src/lib/auth-client";
@@ -172,18 +173,12 @@ export default function SignUp() {
 						</View>
 						<form.Subscribe>
 							{(formState) => (
-								<TouchableOpacity
-									activeOpacity={0.8}
-									className={`mt-4 rounded-xl px-5 py-3 ${
-										formState.canSubmit ? "bg-accent" : "bg-disabled"
-									}`}
+								<PrimaryButton
+									className="mt-4"
 									disabled={!formState.canSubmit}
+									label={isLoading ? "Načítání..." : "Registrovat se"}
 									onPress={form.handleSubmit}
-								>
-									<Text className="text-center font-semibold text-lg text-white">
-										{isLoading ? "Načítání..." : "Registrovat se"}
-									</Text>
-								</TouchableOpacity>
+								/>
 							)}
 						</form.Subscribe>
 						<Text className="-mt-2 text-center text-muted text-sm leading-5">

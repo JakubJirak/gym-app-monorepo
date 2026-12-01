@@ -1,7 +1,8 @@
 import { useQuery } from "convex/react";
 import { useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Text, TextInput, View } from "react-native";
 import ComponentHeader from "@/components/component-header";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { LINKS } from "@/constants/links";
 import { authClient } from "@/src/lib/auth-client";
@@ -99,15 +100,14 @@ export default function Email() {
 				</Text>
 				{error && <Text className="text-red-500">{error}</Text>}
 			</View>
-			<Pressable
-				className={`mt-auto mb-4 rounded-2xl py-3 ${newEmail && !isSending ? "bg-accent" : "bg-disabled"}`}
-				disabled={!newEmail || isSending}
+			<PrimaryButton
+				className="mt-auto mb-4"
+				disabled={!newEmail}
+				icon="mail-outline"
+				label="Odeslat odkaz"
+				loading={isSending}
 				onPress={handleSubmit}
-			>
-				<Text className="text-center font-medium text-2xl text-text">
-					{isSending ? "Odesílání..." : "Odeslat odkaz"}
-				</Text>
-			</Pressable>
+			/>
 		</KeyboardAvoidingView>
 	);
 }

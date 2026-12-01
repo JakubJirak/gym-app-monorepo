@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { Pencil } from "lucide-react-native";
@@ -9,16 +9,17 @@ import { NAMES } from "@/constants/NAMES";
 import { api } from "../../../../packages/convex/convex/_generated/api";
 import type { Id } from "../../../../packages/convex/convex/_generated/dataModel";
 import { ExercisePicker } from "../forms/exercise-picker";
-import DeleteTrainingModal from "./modals/delete-training";
+import LockerSheet from "./modals/locker-sheet";
 
 type TrainingFooterProps = {
 	id: string;
 	exercises: number;
 	isEdit: boolean;
 	setIsEdit: (isEdit: boolean) => void;
+	lockerNumber: string | null;
 };
 
-export default function TrainingFooter({ id, exercises, isEdit, setIsEdit }: TrainingFooterProps) {
+export default function TrainingFooter({ id, exercises, isEdit, setIsEdit, lockerNumber }: TrainingFooterProps) {
 	const [addExerciseModal, setAddExerciseModal] = useState(false);
 	const addExercise = useMutation(api.workoutExercises.addWorkoutExercise);
 
@@ -36,10 +37,11 @@ export default function TrainingFooter({ id, exercises, isEdit, setIsEdit }: Tra
 				<Ionicons color="white" name="share-social-outline" size={24} />
 			</TouchableOpacity> */}
 			<TouchableOpacity
+				accessibilityLabel="Číslo skříňky"
 				className="flex w-1/3 items-center pt-2"
-				onPress={() => TrueSheet.present(NAMES.sheets.deleteTraining)}
+				onPress={() => TrueSheet.present(`${NAMES.sheets.trainingLocker}-${id}`)}
 			>
-				<Ionicons color="white" name="trash-outline" size={24} />
+				<MaterialCommunityIcons color="white" name="locker" size={26} />
 			</TouchableOpacity>
 			<TouchableOpacity className="flex w-1/3 items-center pt-2" onPress={() => setAddExerciseModal(true)}>
 				<Ionicons color="white" name="add-outline" size={32} />
@@ -48,7 +50,7 @@ export default function TrainingFooter({ id, exercises, isEdit, setIsEdit }: Tra
 				<Pencil color={isEdit ? COLORS.accent : "white"} size={22} />
 			</TouchableOpacity>
 
-			<DeleteTrainingModal trainingId={id} />
+			<LockerSheet lockerNumber={lockerNumber} trainingId={id} />
 			<ExercisePicker
 				onSelect={handleExerciseSelect}
 				setVisible={setAddExerciseModal}

@@ -8,6 +8,8 @@ export default defineSchema({
 		workoutDate: v.string(),
 		filterId: v.id("filters"),
 		isShared: v.boolean(),
+		// Gym locker number (1–3 digits, kept as text so "007" stays as typed). Optional.
+		lockerNumber: v.optional(v.string()),
 	})
 		.index("by_userId", ["userId"])
 		.index("by_userId_workoutDate", ["userId", "workoutDate"])
@@ -84,6 +86,12 @@ export default defineSchema({
 		userId: v.string(),
 		name: v.string(),
 		filterId: v.id("filters"),
+		// Days the user usually trains this routine: ISO weekday 1 = Monday … 7 = Sunday.
+		// On these days the home screen quick start creates today's training right away.
+		weekdays: v.optional(v.array(v.number())),
+		// Routines are in the home screen quick start by default; true = the user hid it.
+		// Both fields are optional so older app versions keep working.
+		hideFromHome: v.optional(v.boolean()),
 	}).index("by_userId", ["userId"]),
 
 	routinesExercises: defineTable({

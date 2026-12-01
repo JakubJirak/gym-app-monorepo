@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Text, View } from "react-native";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { authClient } from "@/src/lib/auth-client";
@@ -22,13 +23,12 @@ export default function SignOutSheet() {
 			detents={["auto"]}
 			dimmedDetentIndex={0.1}
 			footer={() => (
-				<TouchableOpacity
-					className="mb-6 flex-row items-center justify-center rounded-2xl bg-accent px-4 py-3"
+				<PrimaryButton
+					className="mb-6"
+					icon="log-out-outline"
+					label="Odhlásit se"
 					onPress={handleSignOut}
-				>
-					<Ionicons color="white" name="log-out-outline" size={26} />
-					<Text className="px-2 py-1 text-center font-bold text-lg text-text">Odhlásit se</Text>
-				</TouchableOpacity>
+				/>
 			)}
 			footerStyle={{ paddingHorizontal: 16 }}
 			name={name}

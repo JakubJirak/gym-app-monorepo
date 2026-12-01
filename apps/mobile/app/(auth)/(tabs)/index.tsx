@@ -4,6 +4,7 @@ import { ActivityIndicator, ScrollView, View } from "react-native";
 import EmptyTrainings from "@/components/home/empty-trainings";
 import LastTraining from "@/components/home/last-training";
 import QuickLinks from "@/components/home/quick-links";
+import RoutineShortcuts from "@/components/home/routine-shortcuts";
 import Tip from "@/components/home/tip";
 import WeeklyStats from "@/components/home/weekly-stats";
 import WeightReminder from "@/components/home/weight-reminder";
@@ -33,8 +34,14 @@ export default function Index() {
 	);
 	const tips = useQuery(api.tips.getTips, isFocused ? {} : "skip");
 	const latestWeight = useQuery(api.bodyWeights.latest, isFocused ? {} : "skip");
+	const homeRoutines = useQuery(api.routines.getHomeRoutines, isFocused ? {} : "skip");
 
-	if (homeOverview === undefined || tips === undefined || latestWeight === undefined) {
+	if (
+		homeOverview === undefined ||
+		tips === undefined ||
+		latestWeight === undefined ||
+		homeRoutines === undefined
+	) {
 		return (
 			<View className="flex-1 items-center justify-center bg-primary">
 				<ActivityIndicator color={COLORS.accent} size="large" />
@@ -48,6 +55,7 @@ export default function Index() {
 				<WelcomeMessage />
 				<WeeklyStats currentWeek={homeOverview.currentWeek} />
 				<WeightReminder latest={latestWeight} />
+				<RoutineShortcuts routines={homeRoutines} />
 				{homeOverview.lastWorkout ? (
 					<LastTraining
 						workoutDate={homeOverview.lastWorkout.workoutDate}

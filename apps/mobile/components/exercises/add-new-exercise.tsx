@@ -2,7 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { api } from "../../../../packages/convex/convex/_generated/api";
@@ -60,17 +61,13 @@ export default function AddNewExerciseModal({ defaultName, onExerciseCreated, sh
 			detents={[0.7, 1]}
 			dimmedDetentIndex={0.1}
 			footer={
-				<TouchableOpacity
-					className="mb-6 flex-row items-center justify-center rounded-2xl px-4 py-3"
+				<PrimaryButton
+					className="mb-6"
 					disabled={disabled}
+					icon="add"
+					label="Přidat cvik"
 					onPress={handleAddExercise}
-					style={{
-						backgroundColor: disabled ? COLORS.disabled : COLORS.accent,
-					}}
-				>
-					<Ionicons color="white" name="add" size={28} />
-					<Text className="px-2 py-1 text-center font-bold text-lg text-text">Přidat cvik</Text>
-				</TouchableOpacity>
+				/>
 			}
 			footerStyle={{ paddingHorizontal: 16 }}
 			name={sheetId}

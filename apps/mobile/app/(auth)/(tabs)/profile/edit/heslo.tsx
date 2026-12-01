@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery } from "convex/react";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import ComponentHeader from "@/components/component-header";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { LINKS } from "@/constants/links";
 import { authClient } from "@/src/lib/auth-client";
@@ -63,18 +64,13 @@ export default function Heslo() {
 			)}
 
 			{status !== "sent" && (
-				<Pressable
-					className={`mt-auto mb-4 flex-row items-center justify-center gap-2 rounded-2xl py-3 ${
-						status === "sending" ? "bg-disabled" : "bg-accent"
-					}`}
-					disabled={status === "sending"}
+				<PrimaryButton
+					className="mt-auto mb-4"
+					icon="mail-outline"
+					label="Poslat odkaz"
+					loading={status === "sending"}
 					onPress={handleSend}
-				>
-					<Ionicons color="white" name="mail-outline" size={22} />
-					<Text className="text-center font-medium text-text text-xl">
-						{status === "sending" ? "Odesílání..." : "Poslat odkaz"}
-					</Text>
-				</Pressable>
+				/>
 			)}
 		</View>
 	);

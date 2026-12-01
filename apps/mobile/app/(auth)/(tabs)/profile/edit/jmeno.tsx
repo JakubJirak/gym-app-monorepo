@@ -1,8 +1,9 @@
 import { useQuery } from "convex/react";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Text, TextInput, View } from "react-native";
 import ComponentHeader from "@/components/component-header";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { authClient } from "@/src/lib/auth-client";
 import { api } from "../../../../../../../packages/convex/convex/_generated/api";
@@ -63,15 +64,14 @@ export default function Jmeno() {
 				)}
 				{error && <Text className="text-red-500">{error}</Text>}
 			</View>
-			<Pressable
-				className={`mt-auto mb-4 rounded-2xl py-3 ${canSave ? "bg-accent" : "bg-disabled"}`}
+			<PrimaryButton
+				className="mt-auto mb-4"
 				disabled={!canSave}
+				icon="checkmark"
+				label="Uložit"
+				loading={isSaving}
 				onPress={handleSave}
-			>
-				<Text className="text-center font-medium text-2xl text-text">
-					{isSaving ? "Ukládání..." : "Uložit"}
-				</Text>
-			</Pressable>
+			/>
 		</KeyboardAvoidingView>
 	);
 }

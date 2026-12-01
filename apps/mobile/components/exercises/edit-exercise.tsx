@@ -4,6 +4,7 @@ import { useMutation } from "convex/react";
 import { Pencil } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { api } from "../../../../packages/convex/convex/_generated/api";
@@ -77,34 +78,22 @@ export default function EditExerciseModal({ exerciseId, exerciseName, usageCount
 						>
 							<Ionicons color="white" name="trash-outline" size={24} />
 						</TouchableOpacity>
-						<TouchableOpacity
-							className="flex-1 flex-row items-center justify-center rounded-2xl px-4 py-3"
+						<PrimaryButton
+							className="flex-1"
 							disabled={disabled}
+							icon={Pencil}
+							label="Upravit cvik"
 							onPress={handleEditExercise}
-							style={{
-								backgroundColor: disabled ? COLORS.disabled : COLORS.accent,
-							}}
-						>
-							<Pencil color="white" size={20} />
-							<Text className="px-3 py-1 text-center font-bold text-lg text-text">
-								Upravit cvik
-							</Text>
-						</TouchableOpacity>
+						/>
 					</View>
 				) : (
-					<TouchableOpacity
-						className="mx-4 mb-6 flex-row items-center justify-center rounded-2xl py-3"
+					<PrimaryButton
+						className="mx-4 mb-6"
 						disabled={disabled}
+						icon={Pencil}
+						label="Upravit cvik"
 						onPress={handleEditExercise}
-						style={{
-							backgroundColor: disabled ? COLORS.disabled : COLORS.accent,
-						}}
-					>
-						<Pencil color="white" size={20} />
-						<Text className="px-3 py-1 text-center font-bold text-lg text-text">
-							Upravit cvik
-						</Text>
-					</TouchableOpacity>
+					/>
 				)
 			}
 			name={sheetId}

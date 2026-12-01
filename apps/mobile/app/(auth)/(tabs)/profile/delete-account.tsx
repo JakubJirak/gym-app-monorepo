@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, ScrollView, Text, TextInput, View } from "react-native";
 import ComponentHeader from "@/components/component-header";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { authClient } from "@/src/lib/auth-client";
 
@@ -64,18 +65,15 @@ export default function DeleteAccount() {
 					{error && <Text className="text-red-500">{error}</Text>}
 				</View>
 			</ScrollView>
-			<Pressable
-				className={`mb-4 flex-row items-center justify-center gap-2 rounded-2xl py-3 ${
-					password && !isDeleting ? "bg-destructive" : "bg-disabled"
-				}`}
-				disabled={!password || isDeleting}
+			<PrimaryButton
+				className="mb-4"
+				disabled={!password}
+				icon="trash-outline"
+				label="Trvale smazat účet"
+				loading={isDeleting}
 				onPress={handleDelete}
-			>
-				<Ionicons color="white" name="trash-outline" size={22} />
-				<Text className="text-center font-medium text-text text-xl">
-					{isDeleting ? "Mazání..." : "Trvale smazat účet"}
-				</Text>
-			</Pressable>
+				variant="destructive"
+			/>
 		</KeyboardAvoidingView>
 	);
 }

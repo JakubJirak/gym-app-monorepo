@@ -4,6 +4,7 @@ import { useMutation } from "convex/react";
 import { Pencil } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
@@ -103,17 +104,13 @@ export default function EditSetModal({ visible, setVisible, setId, defaultReps, 
 					>
 						<Ionicons color="white" name="trash-outline" size={18} />
 					</TouchableOpacity>
-					<TouchableOpacity
-						className="flex-1 flex-row items-center justify-center rounded-2xl px-4 py-2"
+					<PrimaryButton
+						className="flex-1"
 						disabled={disabled}
+						icon={Pencil}
+						label="Upravit sérii"
 						onPress={handleAddSet}
-						style={{
-							backgroundColor: disabled ? COLORS.disabled : COLORS.accent,
-						}}
-					>
-						<Pencil color="white" size={18} />
-						<Text className="px-2 py-1 font-bold text-lg text-text">Upravit sérii</Text>
-					</TouchableOpacity>
+					/>
 				</View>
 			}
 			name={name}

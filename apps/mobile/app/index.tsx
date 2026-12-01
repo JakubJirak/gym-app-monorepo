@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 
 export default function Index() {
@@ -19,12 +20,7 @@ export default function Index() {
 				</View>
 
 				<View className="mb-16 gap-4">
-					<TouchableOpacity
-						className="rounded-xl bg-accent px-6 py-4"
-						onPress={() => router.push("/sign-in")}
-					>
-						<Text className="text-center font-semibold text-white text-xl">Přihlásit se</Text>
-					</TouchableOpacity>
+					<PrimaryButton label="Přihlásit se" onPress={() => router.push("/sign-in")} />
 
 					<TouchableOpacity
 						className="rounded-xl border border-accent bg-secondary px-6 py-4"

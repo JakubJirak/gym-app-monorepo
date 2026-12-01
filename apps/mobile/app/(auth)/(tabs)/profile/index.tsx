@@ -8,7 +8,6 @@ import { formatKg } from "@/components/body-weight/format";
 import ProfileHeader from "@/components/profile/profile-header";
 import { SettingsRow, SettingsSection } from "@/components/settings/settings-row";
 import { COLORS } from "@/constants/COLORS";
-import { toLocalISODateString } from "@/src/utils/date-utils";
 import { api } from "../../../../../../packages/convex/convex/_generated/api";
 
 type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -27,17 +26,17 @@ function Stat({
 	return (
 		<TouchableOpacity
 			activeOpacity={0.7}
-			className="flex-1 items-center gap-2 rounded-xl bg-secondary px-3 py-3.5"
+			className="flex-1 items-center gap-2 rounded-xl bg-secondary p-5"
 			disabled={!onPress}
 			onPress={onPress}
 		>
 			<View className="flex-row items-center justify-center gap-1.5">
-				<Ionicons color={COLORS.accent} name={icon} size={16} />
-				<Text className="text-muted text-sm" numberOfLines={1}>
+				<Ionicons color={COLORS.accent} name={icon} size={18} />
+				<Text className="text-base text-muted" numberOfLines={1}>
 					{label}
 				</Text>
 			</View>
-			<Text className="font-bold text-2xl text-text" numberOfLines={1}>
+			<Text className="font-bold text-3xl text-text" numberOfLines={1}>
 				{value}
 			</Text>
 		</TouchableOpacity>
@@ -48,12 +47,7 @@ export default function Profile() {
 	const isFocused = useIsFocused();
 	const router = useRouter();
 
-	// Dates from the device so "this month" / streak follow the user's time zone.
-	const now = new Date();
-	const today = toLocalISODateString(now);
-	const monthStart = `${today.slice(0, 8)}01`;
-
-	const overview = useQuery(api.profile.getMobileProfileOverview, isFocused ? { today, monthStart } : "skip");
+	const overview = useQuery(api.profile.getMobileProfileOverview, isFocused ? {} : "skip");
 
 	if (overview === undefined) {
 		return (
@@ -72,13 +66,8 @@ export default function Profile() {
 			<ScrollView contentContainerClassName="pb-8" showsVerticalScrollIndicator={false}>
 				<ProfileHeader description={overview.description} name={overview.name} />
 
-				<View className="mb-8 flex-row gap-3">
+				<View className="mb-8 flex-row gap-4">
 					<Stat icon="barbell-outline" label="Tréninky" value={overview.workoutCount.toString()} />
-					<Stat
-						icon="calendar-outline"
-						label="Tento měsíc"
-						value={overview.workoutsThisMonth.toString()}
-					/>
 					<Stat
 						icon="scale-outline"
 						label="Váha"
@@ -93,12 +82,14 @@ export default function Profile() {
 							icon="barbell-outline"
 							label="Cviky"
 							onPress={() => router.push("/profile/exercises")}
+							size="lg"
 							trailing={{ type: "nav" }}
 						/>
 						<SettingsRow
 							icon="layers-outline"
 							label="Rutiny"
 							onPress={() => router.push("/profile/rutiny")}
+							size="lg"
 							trailing={{ type: "nav" }}
 						/>
 						<SettingsRow
@@ -106,6 +97,7 @@ export default function Profile() {
 							label="Kategorie"
 							last
 							onPress={() => router.push("/profile/filtry")}
+							size="lg"
 							trailing={{ type: "nav" }}
 						/>
 					</SettingsSection>
@@ -115,6 +107,7 @@ export default function Profile() {
 							icon="trophy-outline"
 							label="Powerlifting cíle"
 							onPress={() => router.push("/profile/goals")}
+							size="lg"
 							trailing={{ type: "nav" }}
 						/>
 						<SettingsRow
@@ -122,6 +115,7 @@ export default function Profile() {
 							label="Tělesná váha"
 							last
 							onPress={() => router.push("/profile/telesna-vaha")}
+							size="lg"
 							trailing={{ type: "nav" }}
 						/>
 					</SettingsSection>

@@ -97,7 +97,8 @@ export const setUserDescription = mutation({
 	args: {
 		description: v.string(),
 	},
-	returns: v.id("userDescription"),
+	// null when the description was removed (empty text = "no description").
+	returns: v.union(v.id("userDescription"), v.null()),
 	handler: async (ctx, args) => {
 		const user = await authComponent.getAuthUser(ctx);
 		if (!user) {
@@ -106,11 +107,19 @@ export const setUserDescription = mutation({
 
 		await rateLimiter.limit(ctx, "updateDescription", { key: user._id, throws: true });
 
-		const description = normalizeDescription(args.description);
 		const current = await ctx.db
 			.query("userDescription")
 			.withIndex("by_userId", (q) => q.eq("userId", user._id))
 			.first();
+
+		if (args.description.trim() === "") {
+			if (current) {
+				await ctx.db.delete(current._id);
+			}
+			return null;
+		}
+
+		const description = normalizeDescription(args.description);
 
 		if (current) {
 			await ctx.db.patch(current._id, { description });

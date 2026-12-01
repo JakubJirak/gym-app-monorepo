@@ -3,8 +3,9 @@ import { useMutation } from "convex/react";
 import { useRouter } from "expo-router";
 import { Layers } from "lucide-react-native";
 import { useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { Text, View } from "react-native";
 import DatePicker from "@/components/forms/date-picker";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { toLocalISODateString } from "@/src/utils/date-utils";
@@ -15,13 +16,17 @@ type CreateFromRoutineDialogProps = {
 	routineId: string | null;
 	routineName: string | null;
 	routineColor: string | null;
+	/** Unique sheet name when used outside the "+" menu (e.g. home screen). */
+	sheetName?: string;
 };
 
 export default function CreateFromRoutineDialog({
 	routineId,
 	routineName,
 	routineColor,
+	sheetName,
 }: CreateFromRoutineDialogProps) {
+	const name = sheetName ?? NAMES.sheets.createFromRoutine;
 	const [date, setDate] = useState(new Date());
 	const router = useRouter();
 	const createWorkout = useMutation(api.routines.createWorkoutFromRoutine);
@@ -40,8 +45,11 @@ export default function CreateFromRoutineDialog({
 
 		if (result?.workoutId) {
 			setDate(new Date());
-			await TrueSheet.dismiss(NAMES.sheets.createFromRoutine);
-			await TrueSheet.dismiss(NAMES.sheets.createMenu);
+			// Not awaited: navigation must not depend on the dismiss promise resolving.
+			TrueSheet.dismiss(name).catch(() => null);
+			if (!sheetName) {
+				TrueSheet.dismiss(NAMES.sheets.createMenu).catch(() => null);
+			}
 			router.navigate({ pathname: "/(auth)/training/[id]", params: { id: result.workoutId } });
 		}
 	};
@@ -53,19 +61,16 @@ export default function CreateFromRoutineDialog({
 			detents={[0.6, 1]}
 			dimmedDetentIndex={0.1}
 			footer={
-				<TouchableOpacity
-					className="mb-6 w-full flex-row items-center justify-center rounded-2xl py-4"
+				<PrimaryButton
+					className="mb-6 w-full"
 					disabled={isDisabled}
+					icon="layers-outline"
+					label="Vytvořit trénink"
 					onPress={handleCreateWorkout}
-					style={{ backgroundColor: isDisabled ? COLORS.disabled : COLORS.accent }}
-				>
-					<Layers color="white" size={20} />
-					<Text className="px-2 text-center font-bold text-lg text-text">Vytvořit</Text>
-					<Text className="-ml-0.5 text-center font-bold text-lg text-text">trénink</Text>
-				</TouchableOpacity>
+				/>
 			}
 			footerStyle={{ paddingHorizontal: 16 }}
-			name={NAMES.sheets.createFromRoutine}
+			name={name}
 		>
 			<View className="px-4 pt-8 pb-2">
 				<View>

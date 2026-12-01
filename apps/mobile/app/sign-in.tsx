@@ -4,6 +4,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { WEB_URL } from "@/constants/links";
 import { authClient } from "@/src/lib/auth-client";
@@ -121,16 +122,12 @@ export default function SignIn() {
 						</View>
 						<form.Subscribe>
 							{(formState) => (
-								<TouchableOpacity
-									activeOpacity={0.8}
-									className={`mt-4 rounded-xl px-6 py-3 ${formState.canSubmit ? "bg-accent" : "bg-disabled"}`}
+								<PrimaryButton
+									className="mt-4"
 									disabled={!formState.canSubmit || isLoading}
+									label={isLoading ? "Načítání..." : "Přihlásit se"}
 									onPress={form.handleSubmit}
-								>
-									<Text className="text-center font-semibold text-lg text-white">
-										{isLoading ? "Načítání..." : "Přihlásit se"}
-									</Text>
-								</TouchableOpacity>
+								/>
 							)}
 						</form.Subscribe>
 						<TouchableOpacity onPress={() => openLink(`${WEB_URL}/forgot-password`)}>
