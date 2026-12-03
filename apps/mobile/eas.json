@@ -15,7 +15,8 @@
       "autoIncrement": true,
       "bun": "1.3.9",
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "gradleCommand": "generateCodegenArtifactsFromSchema :app:assembleRelease"
       },
       "env": {
         "EXPO_PUBLIC_CONVEX_URL": "https://sensible-pika-993.convex.cloud",
