@@ -40,7 +40,7 @@ const normalizeWeight = (weight: number) => {
 
 /** Mirrors the latest history entry into the legacy `userWeights` row (or removes it). */
 async function syncLegacyWeight(ctx: MutationCtx, userId: string) {
-	const [latest, legacy] = await Promise.all([
+	const [latestEntry, legacy] = await Promise.all([
 		ctx.db
 			.query("bodyWeights")
 			.withIndex("by_userId_date", (q) => q.eq("userId", userId))
@@ -52,13 +52,13 @@ async function syncLegacyWeight(ctx: MutationCtx, userId: string) {
 			.first(),
 	]);
 
-	if (!latest) {
+	if (!latestEntry) {
 		if (legacy) {
 			await ctx.db.delete(legacy._id);
 		}
 		return;
 	}
-	const weight = latest.weight.toString();
+	const weight = latestEntry.weight.toString();
 	if (legacy) {
 		if (legacy.weight !== weight) {
 			await ctx.db.patch(legacy._id, { weight });

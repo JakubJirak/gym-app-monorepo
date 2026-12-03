@@ -21,6 +21,7 @@ export default function TrainingHeader({ text, training }: { text: string; train
 
 	const openMenu = () => {
 		// Anchor the menu right below the three-dots button.
+		// biome-ignore lint/nursery/useMaxParams: signature of React Native's measure callback
 		menuButtonRef.current?.measure((_x, _y, _w, height, _pageX, pageY) => {
 			setMenuTop(pageY + height + 6);
 			setMenuVisible(true);

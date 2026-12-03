@@ -20,13 +20,7 @@ import { authComponent } from "./auth";
 // are deleted in several scheduled runs.
 const BATCH_SIZE = 200;
 
-const DIRECT_TABLES = [
-	"exercises",
-	"filters",
-	"userGoals",
-	"userWeights",
-	"userDescription",
-] as const;
+const DIRECT_TABLES = ["exercises", "filters", "userGoals", "userWeights", "userDescription"] as const;
 
 async function deleteWorkoutsBatch(ctx: MutationCtx, userId: string, budget: number) {
 	let deleted = 0;
@@ -163,45 +157,45 @@ export const exportMyData = query({
 			sessions,
 			bodyWeightHistory,
 		] = await Promise.all([
-				ctx.db
-					.query("workouts")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.collect(),
-				ctx.db
-					.query("exercises")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.collect(),
-				ctx.db
-					.query("filters")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.collect(),
-				ctx.db
-					.query("routines")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.collect(),
-				ctx.db
-					.query("userGoals")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.first(),
-				ctx.db
-					.query("userWeights")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.first(),
-				ctx.db
-					.query("userDescription")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.first(),
-				ctx.db.query("muscleGroups").collect(),
-				ctx.runQuery(components.betterAuth.adapter.findMany, {
-					model: "session",
-					where: [{ field: "userId", operator: "eq", value: userId }],
-					paginationOpts: { numItems: 1000, cursor: null },
-				}),
-				ctx.db
-					.query("bodyWeights")
-					.withIndex("by_userId_date", (q) => q.eq("userId", userId))
-					.collect(),
-			]);
+			ctx.db
+				.query("workouts")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.collect(),
+			ctx.db
+				.query("exercises")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.collect(),
+			ctx.db
+				.query("filters")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.collect(),
+			ctx.db
+				.query("routines")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.collect(),
+			ctx.db
+				.query("userGoals")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.first(),
+			ctx.db
+				.query("userWeights")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.first(),
+			ctx.db
+				.query("userDescription")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.first(),
+			ctx.db.query("muscleGroups").collect(),
+			ctx.runQuery(components.betterAuth.adapter.findMany, {
+				model: "session",
+				where: [{ field: "userId", operator: "eq", value: userId }],
+				paginationOpts: { numItems: 1000, cursor: null },
+			}),
+			ctx.db
+				.query("bodyWeights")
+				.withIndex("by_userId_date", (q) => q.eq("userId", userId))
+				.collect(),
+		]);
 
 		// Workouts can also use the shared default exercises, so resolve names lazily.
 		const exerciseNames = new Map<string, string>(exercises.map((e) => [e._id, e.name]));
@@ -300,7 +294,7 @@ export const exportMyData = query({
 				workouts.sort((a, b) => b.workoutDate.localeCompare(a.workoutDate)).map(exportWorkout)
 			),
 			routines: await Promise.all(routines.map(exportRoutine)),
-			sessions: (sessions.page as Array<Record<string, unknown>>).map((session) => ({
+			sessions: (sessions.page as Record<string, unknown>[]).map((session) => ({
 				createdAt: toIso(session.createdAt as number),
 				expiresAt: toIso(session.expiresAt as number),
 				ipAddress: (session.ipAddress as string | null | undefined) ?? null,
