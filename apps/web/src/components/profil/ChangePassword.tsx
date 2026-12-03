@@ -20,11 +20,16 @@ const ChangePassword = ({ email }: { email: string }) => {
 			<div className="space-y-1">
 				<p className="font-medium">Heslo</p>
 				<p className="text-muted-foreground text-sm">
-					Pošleme vám e-mail s odkazem pro nastavení nového hesla. Po změně budete odhlášeni na všech
-					zařízeních.
+					Pošleme vám e-mail s odkazem pro nastavení nového hesla. Po změně budete odhlášeni na
+					všech zařízeních.
 				</p>
 			</div>
-			<Button disabled={status === "sending" || status === "sent"} onClick={handleClick} type="button" variant="outline">
+			<Button
+				disabled={status === "sending" || status === "sent"}
+				onClick={handleClick}
+				type="button"
+				variant="outline"
+			>
 				{status === "sending" ? <LoaderCircle className="animate-spin" /> : <Mail />}
 				{status === "sent" ? "E-mail odeslán" : "Změnit heslo"}
 			</Button>
@@ -34,7 +39,9 @@ const ChangePassword = ({ email }: { email: string }) => {
 				</p>
 			)}
 			{status === "error" && (
-				<p className="text-destructive text-sm">E-mail se nepodařilo odeslat. Zkuste to prosím znovu.</p>
+				<p className="text-destructive text-sm">
+					E-mail se nepodařilo odeslat. Zkuste to prosím znovu.
+				</p>
 			)}
 		</div>
 	);

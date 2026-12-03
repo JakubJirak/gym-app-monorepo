@@ -37,8 +37,8 @@ const ExportData = () => {
 			<div className="space-y-1">
 				<p className="font-medium">Moje data</p>
 				<p className="text-muted-foreground text-sm">
-					Stáhněte si kopii všech svých dat (účet, tréninky, cviky, rutiny, kategorie a údaje
-					v profilu) ve formátu JSON.
+					Stáhněte si kopii všech svých dat (účet, tréninky, cviky, rutiny, kategorie a údaje v
+					profilu) ve formátu JSON.
 				</p>
 			</div>
 			<Button disabled={isExporting} onClick={handleExport} type="button" variant="outline">

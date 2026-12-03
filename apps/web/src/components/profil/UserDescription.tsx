@@ -62,12 +62,7 @@ const UserDescription = ({ description }: UserDescriptionProps) => {
 							value={value}
 						/>
 					</div>
-					<Button
-						aria-label="Uložit popis"
-						disabled={isSaving}
-						size="icon"
-						type="submit"
-					>
+					<Button aria-label="Uložit popis" disabled={isSaving} size="icon" type="submit">
 						{isSaving ? <LoaderCircle className="animate-spin" /> : <Check />}
 					</Button>
 					{error && <p className="w-full text-destructive text-sm">{error}</p>}

@@ -36,11 +36,14 @@ const VerifyEmailButton = ({ email, label = "Ověřit e-mail", size = "default" 
 			</Button>
 			{status === "sent" && (
 				<p className="text-muted-foreground text-sm">
-					Ověřovací odkaz jsme poslali na <span className="text-foreground">{email}</span>. Platí 1 hodinu.
+					Ověřovací odkaz jsme poslali na <span className="text-foreground">{email}</span>. Platí 1
+					hodinu.
 				</p>
 			)}
 			{status === "error" && (
-				<p className="text-destructive text-sm">E-mail se nepodařilo odeslat. Zkuste to prosím znovu.</p>
+				<p className="text-destructive text-sm">
+					E-mail se nepodařilo odeslat. Zkuste to prosím znovu.
+				</p>
 			)}
 		</div>
 	);

@@ -86,7 +86,12 @@ const UserEmail = ({ email, emailVerified }: { email: string; emailVerified: boo
 				>
 					<X />
 				</Button>
-				<Button aria-label="Odeslat změnu e-mailu" disabled={isSending || !value.trim()} size="icon" type="submit">
+				<Button
+					aria-label="Odeslat změnu e-mailu"
+					disabled={isSending || !value.trim()}
+					size="icon"
+					type="submit"
+				>
 					{isSending ? <LoaderCircle className="animate-spin" /> : <Check />}
 				</Button>
 				<p className="w-full text-muted-foreground text-sm">
@@ -106,9 +111,13 @@ const UserEmail = ({ email, emailVerified }: { email: string; emailVerified: boo
 					<p className="flex items-center gap-2 text-muted-foreground">
 						Email
 						{emailVerified ? (
-							<span className="rounded-full bg-green-600/15 px-2 py-0.5 text-green-600 text-xs">Ověřeno</span>
+							<span className="rounded-full bg-green-600/15 px-2 py-0.5 text-green-600 text-xs">
+								Ověřeno
+							</span>
 						) : (
-							<span className="rounded-full bg-orange/15 px-2 py-0.5 text-orange text-xs">Neověřeno</span>
+							<span className="rounded-full bg-orange/15 px-2 py-0.5 text-orange text-xs">
+								Neověřeno
+							</span>
 						)}
 					</p>
 					<p className="wrap-break-word">{email}</p>
@@ -132,12 +141,13 @@ const UserEmail = ({ email, emailVerified }: { email: string; emailVerified: boo
 				<p className="text-muted-foreground text-sm">
 					{emailVerified ? (
 						<>
-							Na současný e-mail <span className="text-foreground">{email}</span> jsme poslali odkaz
-							pro potvrzení změny.
+							Na současný e-mail <span className="text-foreground">{email}</span> jsme
+							poslali odkaz pro potvrzení změny.
 						</>
 					) : (
 						<>
-							Na <span className="text-foreground">{sentTo}</span> jsme poslali ověřovací odkaz.
+							Na <span className="text-foreground">{sentTo}</span> jsme poslali ověřovací
+							odkaz.
 						</>
 					)}{" "}
 					Odkaz platí 1 hodinu.
@@ -200,7 +210,12 @@ const UserName = ({ name }: { name: string }) => {
 				>
 					<X />
 				</Button>
-				<Button aria-label="Uložit jméno" disabled={isSaving || !value.trim()} size="icon" type="submit">
+				<Button
+					aria-label="Uložit jméno"
+					disabled={isSaving || !value.trim()}
+					size="icon"
+					type="submit"
+				>
 					{isSaving ? <LoaderCircle className="animate-spin" /> : <Check />}
 				</Button>
 				{error && <p className="w-full text-destructive text-sm">{error}</p>}

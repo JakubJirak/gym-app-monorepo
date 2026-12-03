@@ -62,8 +62,8 @@ const DeleteAccount = () => {
 			<div className="space-y-1">
 				<p className="font-medium">Smazání účtu</p>
 				<p className="text-muted-foreground text-sm">
-					Trvale smaže váš účet a všechna data: tréninky, cviky, rutiny, kategorie a údaje v profilu.
-					Tuto akci nelze vrátit.
+					Trvale smaže váš účet a všechna data: tréninky, cviky, rutiny, kategorie a údaje v
+					profilu. Tuto akci nelze vrátit.
 				</p>
 			</div>
 
@@ -78,8 +78,9 @@ const DeleteAccount = () => {
 						<DialogHeader>
 							<DialogTitle>Opravdu smazat účet?</DialogTitle>
 							<DialogDescription>
-								Váš účet a všechna data budou trvale smazána a nepůjde je obnovit. Sdílené
-								tréninky přestanou být dostupné. Pro potvrzení zadejte své heslo.
+								Váš účet a všechna data budou trvale smazána a nepůjde je obnovit.
+								Sdílené tréninky přestanou být dostupné. Pro potvrzení zadejte své
+								heslo.
 							</DialogDescription>
 						</DialogHeader>
 
@@ -103,7 +104,11 @@ const DeleteAccount = () => {
 									Zrušit
 								</Button>
 							</DialogClose>
-							<Button disabled={isDeleting || !password} type="submit" variant="destructive">
+							<Button
+								disabled={isDeleting || !password}
+								type="submit"
+								variant="destructive"
+							>
 								{isDeleting && <LoaderCircle className="animate-spin" />}
 								Trvale smazat účet
 							</Button>

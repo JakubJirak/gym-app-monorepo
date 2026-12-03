@@ -2,6 +2,9 @@ import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { type ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart.tsx";
 import { formatKg } from "./period";
 
+/** Drops the leading zero of the day in "05. 12. 2026". */
+const LEADING_ZERO_REGEX = /^0/;
+
 type Point = { date: string; weight: number };
 
 const ACCENT = "#ed782b";
@@ -88,7 +91,11 @@ const BodyWeightChart = ({ points }: { points: Point[] }) => {
 								labelFormatter={(_, payload) => {
 									const date = payload?.[0]?.payload?.date as string | undefined;
 									return date
-										? date.split("-").reverse().join(". ").replace(/^0/, "")
+										? date
+												.split("-")
+												.reverse()
+												.join(". ")
+												.replace(LEADING_ZERO_REGEX, "")
 										: "";
 								}}
 							/>

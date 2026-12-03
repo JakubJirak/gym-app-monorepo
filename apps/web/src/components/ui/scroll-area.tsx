@@ -3,12 +3,9 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-// @ts-expect-error allright
 function ScrollArea({ className, children, ...props }: React.ComponentProps<typeof ScrollAreaPrimitive.Root>) {
 	return (
-		// @ts-expect-error allright
 		<ScrollAreaPrimitive.Root className={cn("relative", className)} data-slot="scroll-area" {...props}>
-			{/*@ts-expect-error allright*/}
 			<ScrollAreaPrimitive.Viewport
 				className="size-full rounded-[inherit] outline-none transition-[color,box-shadow] focus-visible:outline-1 focus-visible:ring-[3px] focus-visible:ring-ring/50"
 				data-slot="scroll-area-viewport"
@@ -22,13 +19,11 @@ function ScrollArea({ className, children, ...props }: React.ComponentProps<type
 }
 
 function ScrollBar({
-	// @ts-expect-error allright
 	className,
 	orientation = "vertical",
 	...props
 }: React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>) {
 	return (
-		// @ts-expect-error allright
 		<ScrollAreaPrimitive.ScrollAreaScrollbar
 			className={cn(
 				"flex touch-none select-none p-px transition-colors",
@@ -41,7 +36,6 @@ function ScrollBar({
 			{...props}
 		>
 			<ScrollAreaPrimitive.ScrollAreaThumb
-				// @ts-expect-error allright
 				className="relative flex-1 rounded-full bg-border"
 				data-slot="scroll-area-thumb"
 			/>

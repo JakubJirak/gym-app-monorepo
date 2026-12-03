@@ -1,6 +1,6 @@
-import { setThemeServerFn } from "@/lib/theme";
 import { useRouter } from "@tanstack/react-router";
 import { createContext, type PropsWithChildren, use } from "react";
+import { setThemeServerFn } from "@/lib/theme";
 
 export type Theme = "light" | "dark";
 
@@ -22,6 +22,8 @@ export function ThemeProvider({ children, theme }: Props) {
 
 export function useTheme() {
 	const val = use(ThemeContext);
-	if (!val) throw new Error("useTheme called outside of ThemeProvider!");
+	if (!val) {
+		throw new Error("useTheme called outside of ThemeProvider!");
+	}
 	return val;
 }

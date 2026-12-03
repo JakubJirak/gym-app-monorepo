@@ -96,13 +96,16 @@ export const createAuth = (ctx: GenericCtx<DataModel>, { optionsOnly } = { optio
 				// Never enable `updateEmailWithoutVerification`: the new address must always be verified.
 				// Verified accounts additionally have to approve the change from their current address.
 				sendChangeEmailConfirmation: async ({ user, newEmail, url }) => {
-					await requireRunMutationCtx(ctx).runMutation(internal.emails.sendChangeEmailConfirmation, {
-						to: user.email,
-						name: user.name,
-						newEmail,
-						url,
-						userId: user.id,
-					});
+					await requireRunMutationCtx(ctx).runMutation(
+						internal.emails.sendChangeEmailConfirmation,
+						{
+							to: user.email,
+							name: user.name,
+							newEmail,
+							url,
+							userId: user.id,
+						}
+					);
 				},
 			},
 		},
