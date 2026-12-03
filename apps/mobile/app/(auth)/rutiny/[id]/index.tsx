@@ -21,6 +21,7 @@ export default function TrainingById() {
 				<FlatList
 					className="flex-1"
 					data={routine.exercises}
+					ItemSeparatorComponent={() => <View className="my-1 h-0.5 w-full bg-secondary" />}
 					keyExtractor={(item) => item._id}
 					ListHeaderComponent={() => (
 						<>
@@ -56,17 +57,15 @@ export default function TrainingById() {
 								weekdays={routine.weekdays}
 							/>
 							{/* Space between the quick start settings and the exercise list */}
-							<View className="h-8" />
+							<View className="h-4" />
 						</>
 					)}
-					renderItem={({ item, index }) => (
+					renderItem={({ item }) => (
 						<RoutineExercise
 							_id={item._id}
 							exerciseId={item.exercise?._id}
 							exercisesLength={routine.exercises.length}
 							isEdit={isEdit}
-							isFirst={index === 0}
-							isLast={index === routine.exercises.length - 1}
 							muscleGroup={item.exercise?.muscleGroup}
 							name={item.exercise?.name}
 							note={item.note}

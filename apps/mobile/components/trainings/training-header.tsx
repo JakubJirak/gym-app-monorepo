@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useRouter } from "expo-router";
-import { Pencil } from "lucide-react-native";
+import { Layers, Pencil } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import PopoverMenu from "@/components/popover-menu";
@@ -11,19 +11,25 @@ import { NAMES } from "@/constants/NAMES";
 import type { api } from "../../../../packages/convex/convex/_generated/api";
 import DeleteTrainingModal from "./modals/delete-training";
 import EditTrainingModal from "./modals/edit-training";
+import {
+	CreateRoutineFromTrainingSheet,
+	createRoutineSheetName,
+	UpdateRoutineFromTrainingSheet,
+	updateRoutineSheetName,
+} from "./modals/routine-from-training";
 
 type Training = NonNullable<typeof api.workouts.getWorkoutById._returnType>;
 
 export default function TrainingHeader({ text, training }: { text: string; training: Training }) {
 	const [menuVisible, setMenuVisible] = useState(false);
-	const [menuTop, setMenuTop] = useState(110);
+	const [menuAnchor, setMenuAnchor] = useState({ top: 0, bottom: 0 });
 	const menuButtonRef = useRef<View>(null);
 
 	const openMenu = () => {
 		// Anchor the menu right below the three-dots button.
 		// biome-ignore lint/nursery/useMaxParams: signature of React Native's measure callback
 		menuButtonRef.current?.measure((_x, _y, _w, height, _pageX, pageY) => {
-			setMenuTop(pageY + height + 6);
+			setMenuAnchor({ top: pageY, bottom: pageY + height });
 			setMenuVisible(true);
 		});
 	};
@@ -62,6 +68,7 @@ export default function TrainingHeader({ text, training }: { text: string; train
 			</TouchableOpacity>
 
 			<PopoverMenu
+				anchor={menuAnchor}
 				items={[
 					{ label: "Upravit trénink", icon: Pencil, onPress: openEdit },
 					{
@@ -69,6 +76,28 @@ export default function TrainingHeader({ text, training }: { text: string; train
 						icon: "share-social-outline",
 						onPress: openShare,
 					},
+					// Routine from this training: update the one it came from, or create a new one.
+					...(training.exercises.length > 0
+						? [
+								training.routine
+									? {
+											label: "Aktualizovat rutinu",
+											icon: Layers,
+											onPress: () =>
+												TrueSheet.present(
+													updateRoutineSheetName(trainingId)
+												),
+										}
+									: {
+											label: "Vytvořit rutinu",
+											icon: Layers,
+											onPress: () =>
+												TrueSheet.present(
+													createRoutineSheetName(trainingId)
+												),
+										},
+							]
+						: []),
 					{
 						label: "Smazat trénink",
 						icon: "trash-outline",
@@ -77,7 +106,6 @@ export default function TrainingHeader({ text, training }: { text: string; train
 					},
 				]}
 				onClose={closeMenu}
-				top={menuTop}
 				visible={menuVisible}
 			/>
 
@@ -88,6 +116,19 @@ export default function TrainingHeader({ text, training }: { text: string; train
 				trainingId={trainingId}
 			/>
 			<DeleteTrainingModal trainingId={trainingId} />
+			{training.routine ? (
+				<UpdateRoutineFromTrainingSheet
+					exerciseCount={training.exercises.length}
+					routineName={training.routine.name}
+					trainingId={trainingId}
+				/>
+			) : (
+				<CreateRoutineFromTrainingSheet
+					defaultFilterId={training.filter?._id}
+					defaultName={training.name}
+					trainingId={trainingId}
+				/>
+			)}
 			<ShareTrainingModal
 				isShared={training?.isShared ?? false}
 				sheetName={shareSheetName}

@@ -10,6 +10,8 @@ export default defineSchema({
 		isShared: v.boolean(),
 		// Gym locker number (1–3 digits, kept as text so "007" stays as typed). Optional.
 		lockerNumber: v.optional(v.string()),
+		// Routine the training was created from / saved to (for "Aktualizovat rutinu"). Optional.
+		routineId: v.optional(v.id("routines")),
 	})
 		.index("by_userId", ["userId"])
 		.index("by_userId_workoutDate", ["userId", "workoutDate"])

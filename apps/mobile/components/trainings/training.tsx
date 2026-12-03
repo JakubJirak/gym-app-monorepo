@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { NotebookPen } from "lucide-react-native";
 import { memo, useRef } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
+import type { PopoverAnchor } from "@/components/popover-menu";
 import { COLORS } from "@/constants/COLORS";
 
 type TrainingProps = {
@@ -15,7 +16,7 @@ type TrainingProps = {
 		name: string;
 		color: string;
 	} | null;
-	onLongPress: (position: { x: number; y: number }) => void;
+	onLongPress: (anchor: PopoverAnchor) => void;
 };
 
 function Training({ id, note, date, filter, onLongPress }: TrainingProps) {
@@ -30,8 +31,9 @@ function Training({ id, note, date, filter, onLongPress }: TrainingProps) {
 	};
 
 	const handleLongPress = () => {
-		trainingRef.current?.measureInWindow((x, y, width) => {
-			onLongPress({ x: x + width - 280, y });
+		// biome-ignore lint/nursery/useMaxParams: signature of React Native's measure callback
+		trainingRef.current?.measure((_x, _y, _w, height, _pageX, pageY) => {
+			onLongPress({ top: pageY, bottom: pageY + height });
 		});
 	};
 

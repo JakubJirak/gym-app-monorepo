@@ -2,9 +2,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { Pencil } from "lucide-react-native";
-import { useRef, useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useState } from "react";
+import { Text, TouchableOpacity, View } from "react-native";
 import PrimaryButton from "@/components/primary-button";
+import SetInputs, { isValidSet, parseSetNumber } from "@/components/trainings/set-inputs";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
@@ -25,7 +26,6 @@ export default function EditSetModal({ visible, setVisible, setId, defaultReps, 
 	const closeSheet = () => setVisible(false);
 	const [weight, setWeight] = useState(String(defaultWeight));
 	const [reps, setReps] = useState(String(defaultReps));
-	const inputRef = useRef<TextInput>(null);
 	const editSet = useMutation(api.workoutExercises.editSet).withOptimisticUpdate((localStore, args) => {
 		const queries = localStore.getAllQueries(api.workouts.getWorkoutById);
 		for (const query of queries) {
@@ -63,14 +63,17 @@ export default function EditSetModal({ visible, setVisible, setId, defaultReps, 
 			}
 		}
 	});
-	const disabled =
-		weight === "" || reps === "" || (Number(weight) === defaultWeight && Number(reps) === defaultReps);
+	const unchanged = parseSetNumber(weight) === defaultWeight && parseSetNumber(reps) === defaultReps;
+	const disabled = !isValidSet(weight, reps) || unchanged;
 
-	const handleAddSet = () => {
+	const handleEditSet = () => {
+		if (disabled) {
+			return;
+		}
 		editSet({
 			setId: setId as Id<"sets">,
-			weight: Number(weight),
-			reps: Number(reps),
+			weight: parseSetNumber(weight),
+			reps: parseSetNumber(reps),
 		});
 		closeSheet();
 	};
@@ -88,7 +91,6 @@ export default function EditSetModal({ visible, setVisible, setId, defaultReps, 
 		setReps(String(defaultReps));
 		setVisible(false);
 	};
-	const handlePresent = () => inputRef.current?.focus();
 
 	return (
 		<TrueSheet
@@ -109,57 +111,26 @@ export default function EditSetModal({ visible, setVisible, setId, defaultReps, 
 						disabled={disabled}
 						icon={Pencil}
 						label="Upravit sérii"
-						onPress={handleAddSet}
+						onPress={handleEditSet}
 					/>
 				</View>
 			}
 			name={name}
 			onDidDismiss={handleDidDismiss}
-			onDidPresent={handlePresent}
 		>
-			<View className="px-4 pt-8 pb-4">
-				<View className="mt-2 mb-4 flex-row items-center gap-3 self-center">
+			<View className="gap-5 px-4 pt-8 pb-24">
+				<View className="mt-2 flex-row items-center gap-3 self-center">
 					<Pencil color="white" size={20} />
 					<Text className="font-bold text-text text-xl">Upravit sérii</Text>
 				</View>
 
-				<View className="mt-2 flex-row gap-4">
-					<View className="flex-1">
-						<Text className="mb-2 font-semibold text-lg text-text">Váha</Text>
-						<TextInput
-							className="h-13 rounded-xl bg-secondary px-3 py-3 text-lg text-text"
-							cursorColorClassName="accent-text"
-							keyboardType="numeric"
-							maxLength={5}
-							onChangeText={setWeight}
-							onSubmitEditing={() => {
-								if (!disabled) {
-									handleAddSet();
-								}
-							}}
-							ref={inputRef}
-							returnKeyType="done"
-							value={weight}
-						/>
-					</View>
-					<View className="flex-1">
-						<Text className="mb-2 font-semibold text-lg text-text">Opakování</Text>
-						<TextInput
-							className="h-13 rounded-xl bg-secondary px-3 py-3 text-lg text-text"
-							cursorColorClassName="accent-text"
-							keyboardType="numeric"
-							maxLength={5}
-							onChangeText={setReps}
-							onSubmitEditing={() => {
-								if (!disabled) {
-									handleAddSet();
-								}
-							}}
-							returnKeyType="done"
-							value={reps}
-						/>
-					</View>
-				</View>
+				<SetInputs
+					onRepsChange={setReps}
+					onSubmit={handleEditSet}
+					onWeightChange={setWeight}
+					reps={reps}
+					weight={weight}
+				/>
 			</View>
 		</TrueSheet>
 	);

@@ -15,9 +15,6 @@ type ExerciseProps = {
 	exercisesLength: number;
 	order: number;
 	routineId: string;
-	/** Position in the grouped list (rounded corners / divider). */
-	isFirst: boolean;
-	isLast: boolean;
 };
 
 export default function RoutineExercise({
@@ -30,8 +27,6 @@ export default function RoutineExercise({
 	exercisesLength,
 	order,
 	routineId,
-	isFirst,
-	isLast,
 }: ExerciseProps) {
 	const [editMenu, setEditMenu] = useState(false);
 	const router = useRouter();
@@ -44,19 +39,18 @@ export default function RoutineExercise({
 	};
 
 	return (
-		<View
-			className={`bg-secondary px-4 py-3.5 ${isFirst ? "rounded-t-xl" : ""} ${
-				isLast ? "rounded-b-xl" : "border-primary border-b"
-			}`}
-		>
-			<View className="flex-row items-center">
+		<View className="py-4">
+			<View className="mb-0 flex-row items-center">
 				<View className="flex-1 flex-row items-center">
-					<TouchableOpacity onPress={handleNavigateToHistory}>
-						<Text className="font-semibold text-lg text-text">{name}</Text>
+					<TouchableOpacity className="shrink" onPress={handleNavigateToHistory}>
+						{/* Long names wrap to 2 lines, then "…"; the muscle badge keeps its size on the right. */}
+						<Text className="font-semibold text-[19px] text-text" numberOfLines={2}>
+							{name}
+						</Text>
 					</TouchableOpacity>
 					{isEdit && (
 						<TouchableOpacity
-							className="ml-2 rounded-full bg-primary p-1.5"
+							className="ml-2 shrink-0 rounded-full bg-secondary p-1.5"
 							onPress={() => setEditMenu(true)}
 						>
 							<Pencil color="white" size={14} />
@@ -64,11 +58,11 @@ export default function RoutineExercise({
 					)}
 				</View>
 
-				<Text className="rounded-xl border border-muted/25 px-2 py-1 font-light text-muted text-xs">
+				<Text className="ml-3 shrink-0 rounded-xl border border-muted/25 px-2 py-1 font-light text-muted text-xs">
 					{muscleGroup}
 				</Text>
 			</View>
-			{note && <Text className="mt-1 text-muted text-sm">{note}</Text>}
+			{note && <Text className="mt-2 text-muted">{note}</Text>}
 			<RoutineMenuModal
 				exerciseId={_id}
 				initialNote={note}

@@ -1,80 +1,60 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
-import { Pencil, Trash } from "lucide-react-native";
-import { Text, TouchableOpacity, View } from "react-native";
-import Modal from "react-native-modal";
-import { COLORS } from "@/constants/COLORS";
+import { Pencil } from "lucide-react-native";
+import PopoverMenu, { type PopoverAnchor } from "@/components/popover-menu";
 import { NAMES } from "@/constants/NAMES";
 import DeleteTrainingModal from "./modals/delete-training";
 import EditTrainingModal from "./modals/edit-training";
+import ShareTrainingModal from "./modals/share-training";
 
 export type ActionWorkout = {
 	_id: string;
 	name: string;
 	workoutDate: string;
 	filterId: string | undefined;
+	isShared: boolean;
 };
 
 type TrainingActionsProps = {
-	menuPosition: { x: number; y: number };
+	anchor: PopoverAnchor;
 	menuVisible: boolean;
 	onClose: () => void;
 	workout: ActionWorkout | null;
+	/** Screen using the menu ("list", "calendar"): keeps sheet names unique across mounted tabs. */
+	scope: string;
 };
 
-export default function TrainingActions({ menuPosition, menuVisible, onClose, workout }: TrainingActionsProps) {
-	const editSheetName = workout ? `${NAMES.sheets.editTraining}-${workout._id}` : "";
-	const deleteSheetName = workout ? `${NAMES.sheets.deleteTraining}-${workout._id}` : "";
-
-	const openEdit = () => {
-		if (!workout) {
-			return;
-		}
-		onClose();
-		TrueSheet.present(editSheetName);
-	};
-
-	const openDelete = () => {
-		if (!workout) {
-			return;
-		}
-		onClose();
-		TrueSheet.present(deleteSheetName);
-	};
+/** Long-press menu of a training row: edit, share, delete. */
+export default function TrainingActions({ anchor, menuVisible, onClose, workout, scope }: TrainingActionsProps) {
+	const suffix = workout ? `${scope}-${workout._id}` : scope;
+	const editSheetName = `${NAMES.sheets.editTraining}-${suffix}`;
+	const shareSheetName = `${NAMES.sheets.trainingShare}-${suffix}`;
+	const deleteSheetName = `${NAMES.sheets.deleteTraining}-${suffix}`;
 
 	return (
 		<>
-			<Modal
-				animationIn="fadeIn"
-				animationOut="fadeOut"
-				backdropOpacity={0.5}
-				backdropTransitionOutTiming={0}
-				hideModalContentWhileAnimating
-				isVisible={menuVisible}
-				onBackButtonPress={onClose}
-				onBackdropPress={onClose}
-				style={{
-					margin: 0,
-					position: "absolute",
-					left: menuPosition.x,
-					top: menuPosition.y + 50,
-				}}
-				useNativeDriver
-				useNativeDriverForBackdrop
-			>
-				<View className="gap-2 rounded-xl bg-darker p-5">
-					<TouchableOpacity className="flex-row items-center gap-3 rounded-lg" onPress={openEdit}>
-						<Pencil color="white" size={18} />
-						<Text className="text-lg text-text">Upravit trénink</Text>
-					</TouchableOpacity>
-					<TouchableOpacity
-						className="mt-2 flex-row items-center gap-3 rounded-lg"
-						onPress={openDelete}
-					>
-						<Trash color={COLORS.destructive} size={18} />
-						<Text className="text-destructive text-lg">Smazat trénink</Text>
-					</TouchableOpacity>
-				</View>
-			</Modal>
+			<PopoverMenu
+				anchor={anchor}
+				items={[
+					{
+						label: "Upravit trénink",
+						icon: Pencil,
+						onPress: () => TrueSheet.present(editSheetName),
+					},
+					{
+						label: workout?.isShared ? "Sdílení tréninku" : "Sdílet trénink",
+						icon: "share-social-outline",
+						onPress: () => TrueSheet.present(shareSheetName),
+					},
+					{
+						label: "Smazat trénink",
+						icon: "trash-outline",
+						onPress: () => TrueSheet.present(deleteSheetName),
+						destructive: true,
+					},
+				]}
+				onClose={onClose}
+				visible={menuVisible}
+			/>
 
 			{workout ? (
 				<>
@@ -83,6 +63,11 @@ export default function TrainingActions({ menuPosition, menuVisible, onClose, wo
 						defaultFilterId={workout.filterId}
 						defaultName={workout.name}
 						sheetName={editSheetName}
+						trainingId={workout._id}
+					/>
+					<ShareTrainingModal
+						isShared={workout.isShared}
+						sheetName={shareSheetName}
 						trainingId={workout._id}
 					/>
 					<DeleteTrainingModal sheetName={deleteSheetName} trainingId={workout._id} />

@@ -27,6 +27,7 @@ export const getUserWorkoutSummaries = query({
 			_id: v.id("workouts"),
 			name: v.string(),
 			workoutDate: v.string(),
+			isShared: v.boolean(),
 			filter: v.union(
 				v.object({
 					_id: v.id("filters"),
@@ -64,6 +65,7 @@ export const getUserWorkoutSummaries = query({
 				_id: workout._id,
 				name: workout.name,
 				workoutDate: workout.workoutDate,
+				isShared: workout.isShared,
 				filter: filter
 					? {
 							_id: filter._id,
@@ -112,6 +114,7 @@ export const getUserWorkoutPage = query({
 				name: workout.name,
 				workoutDate: workout.workoutDate,
 				filterId: workout.filterId,
+				isShared: workout.isShared,
 			})),
 		};
 	},
@@ -519,6 +522,8 @@ export const getWorkoutById = query({
 
 		// Načti filtr a cviky se sériemi, stejně jako v předchozím kódu
 		const filter = workout.filterId ? await ctx.db.get(workout.filterId) : null;
+		// Routine it was created from (may have been deleted since, or belong to nobody else)
+		const routine = workout.routineId ? await ctx.db.get(workout.routineId) : null;
 
 		const workoutExercises = await ctx.db
 			.query("workoutExercises")
@@ -584,6 +589,7 @@ export const getWorkoutById = query({
 			workoutDate: workout.workoutDate,
 			isShared: workout.isShared,
 			lockerNumber: workout.lockerNumber ?? null,
+			routine: routine && routine.userId === userId ? { _id: routine._id, name: routine.name } : null,
 			filter: filter
 				? {
 						_id: filter._id,

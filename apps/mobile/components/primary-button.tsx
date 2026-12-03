@@ -53,7 +53,17 @@ export default function PrimaryButton({
 			onPress={onPress}
 		>
 			{loading ? <ActivityIndicator color="white" size="small" /> : icon && <ButtonIcon icon={icon} />}
-			<Text className="text-center font-bold text-lg text-text">{label}</Text>
+			{/*
+			 * One line + "simple" break strategy: Android sometimes measures the bold label too narrow
+			 * (e.g. inside TrueSheet footers), wraps the last word and the 2nd line gets clipped.
+			 */}
+			<Text
+				className="text-center font-bold text-lg text-text"
+				numberOfLines={1}
+				textBreakStrategy="simple"
+			>
+				{label}
+			</Text>
 		</TouchableOpacity>
 	);
 }

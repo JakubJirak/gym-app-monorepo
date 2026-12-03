@@ -90,7 +90,7 @@ export default function TrainingIdLayout() {
 						}}
 					>
 						<MaterialTopTabs.Screen name="index" options={{ title: "Cviky" }} />
-						<MaterialTopTabs.Screen name="stats" options={{ title: "Stats" }} />
+						<MaterialTopTabs.Screen name="stats" options={{ title: "Statistiky" }} />
 					</MaterialTopTabs>
 				</View>
 			</TrainingContext.Provider>

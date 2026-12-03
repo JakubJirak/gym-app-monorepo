@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { LucideIcon } from "lucide-react-native";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { Animated, Easing, Modal, Pressable, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { COLORS } from "@/constants/COLORS";
 
 type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
@@ -15,16 +15,26 @@ export type PopoverMenuItem = {
 	destructive?: boolean;
 };
 
+export type PopoverAnchor = { top: number; bottom: number };
+
 type PopoverMenuProps = {
 	visible: boolean;
 	onClose: () => void;
 	items: PopoverMenuItem[];
-	/** Distance from the top of the screen in px (below the trigger button, see measureInWindow). */
-	top?: number;
+	/**
+	 * Vertical edges of the element the menu belongs to (pageY from `measure`). The menu opens
+	 * below it, or above when there isn't enough room at the bottom of the screen.
+	 */
+	anchor: PopoverAnchor;
 };
 
 const DURATION = 160;
 const DESTRUCTIVE = "#ef4444";
+const GAP = 6;
+/** Height of one item (py-3.5 + text), used to decide whether the menu fits below the anchor. */
+const ITEM_HEIGHT = 52;
+/** Space kept free at the bottom (tab bar / gesture area). */
+const BOTTOM_SAFE = 96;
 
 function ItemIcon({ icon, color }: { icon: IoniconName | LucideIcon; color: string }) {
 	if (typeof icon === "string") {
@@ -35,15 +45,20 @@ function ItemIcon({ icon, color }: { icon: IoniconName | LucideIcon; color: stri
 }
 
 /**
- * Small menu anchored to the top-right (three-dots buttons). Fades the backdrop and scales the
- * menu out of the corner; closing plays the animation in reverse before unmounting.
+ * Small menu on the right side, anchored to a three-dots button or a long-pressed list row.
+ * Fades the backdrop and scales the menu out of its corner; closing plays it in reverse.
  */
-export default function PopoverMenu({ visible, onClose, items, top = 56 }: PopoverMenuProps) {
+export default function PopoverMenu({ visible, onClose, items, anchor }: PopoverMenuProps) {
+	const { height: screenHeight } = useWindowDimensions();
 	const progress = useRef(new Animated.Value(0)).current;
 	// Keep the Modal mounted while the closing animation runs.
 	const [mounted, setMounted] = useState(visible);
 	// Action of the tapped item, run once the menu is gone (so a sheet doesn't open under the Modal).
 	const pendingAction = useRef<(() => void) | null>(null);
+
+	const menuHeight = items.length * ITEM_HEIGHT;
+	const openAbove = anchor.bottom + GAP + menuHeight > screenHeight - BOTTOM_SAFE;
+	const position = openAbove ? { bottom: screenHeight - anchor.top + GAP } : { top: anchor.bottom + GAP };
 
 	useEffect(() => {
 		if (visible) {
@@ -103,12 +118,17 @@ export default function PopoverMenu({ visible, onClose, items, top = 56 }: Popov
 			<Animated.View
 				className="absolute right-4 min-w-56"
 				style={{
-					top,
+					...position,
 					opacity: progress,
-					transformOrigin: "top right",
+					transformOrigin: openAbove ? "bottom right" : "top right",
 					transform: [
 						{ scale: progress.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
-						{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) },
+						{
+							translateY: progress.interpolate({
+								inputRange: [0, 1],
+								outputRange: [openAbove ? 6 : -6, 0],
+							}),
+						},
 					],
 				}}
 			>

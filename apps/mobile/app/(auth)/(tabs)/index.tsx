@@ -32,16 +32,10 @@ export default function Index() {
 				}
 			: "skip"
 	);
-	const tips = useQuery(api.tips.getTips, isFocused ? {} : "skip");
 	const latestWeight = useQuery(api.bodyWeights.latest, isFocused ? {} : "skip");
 	const homeRoutines = useQuery(api.routines.getHomeRoutines, isFocused ? {} : "skip");
 
-	if (
-		homeOverview === undefined ||
-		tips === undefined ||
-		latestWeight === undefined ||
-		homeRoutines === undefined
-	) {
+	if (homeOverview === undefined || latestWeight === undefined || homeRoutines === undefined) {
 		return (
 			<View className="flex-1 items-center justify-center bg-primary">
 				<ActivityIndicator color={COLORS.accent} size="large" />
@@ -64,7 +58,7 @@ export default function Index() {
 				) : (
 					<EmptyTrainings />
 				)}
-				<Tip tips={tips} />
+				<Tip />
 				<QuickLinks />
 			</View>
 		</ScrollView>

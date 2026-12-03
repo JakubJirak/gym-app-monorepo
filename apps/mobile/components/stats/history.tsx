@@ -9,6 +9,7 @@ import type { Id } from "../../../../packages/convex/convex/_generated/dataModel
 import { ExercisePicker } from "../forms/exercise-picker";
 import HistoryExercise from "./history-exercise";
 import HistoryGraph from "./history-graph";
+import PersonalRecords from "./personal-records";
 
 type HistoryProps = {
 	initialExerciseId?: string;
@@ -54,8 +55,11 @@ export default function History({ initialExerciseId }: HistoryProps) {
 					)}
 					ListHeaderComponent={
 						selectedId && historyEntries.length > 0 ? (
-							<View className="-mx-4 mb-2">
-								<HistoryGraph historyPoints={history?.chart ?? []} />
+							<View className="mb-2 gap-3">
+								<View className="-mx-4">
+									<HistoryGraph historyPoints={history?.chart ?? []} />
+								</View>
+								<PersonalRecords entries={historyEntries} />
 							</View>
 						) : null
 					}

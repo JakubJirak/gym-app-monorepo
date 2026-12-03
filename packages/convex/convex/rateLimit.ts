@@ -42,6 +42,8 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
 	addRoutine: { kind: "token bucket", rate: 10, period: MINUTE },
 	updateRoutine: { kind: "token bucket", rate: 10, period: MINUTE },
 	deleteRoutine: { kind: "token bucket", rate: 10, period: MINUTE },
+	createRoutineFromWorkout: { kind: "token bucket", rate: 10, period: MINUTE },
+	updateRoutineFromWorkout: { kind: "token bucket", rate: 10, period: MINUTE },
 
 	// Routine exercise endpoints
 	getRoutineExercises: { kind: "token bucket", rate: 10, period: MINUTE },

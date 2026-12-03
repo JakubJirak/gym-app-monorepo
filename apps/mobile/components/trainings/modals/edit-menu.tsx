@@ -1,9 +1,9 @@
-import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { ChevronDown, ChevronUp, NotebookPen, Pencil, Plus } from "lucide-react-native";
 import { useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
+import SheetMenu from "@/components/sheet-menu";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { useControlledTrueSheet } from "@/src/hooks/use-controlled-true-sheet";
@@ -18,6 +18,9 @@ type EditMenuProps = {
 	setSheetVisible: (visible: boolean) => void;
 	exerciseId: string;
 	setsLength: number | undefined;
+	/** For the add-set prefill (see AddSetModal). */
+	catalogExerciseId: string;
+	lastSet: { weight: number; reps: number } | null;
 	isFirst: boolean;
 	isLast: boolean;
 	order: number;
@@ -30,6 +33,8 @@ export default function EditMenuModal({
 	setSheetVisible,
 	exerciseId,
 	setsLength,
+	catalogExerciseId,
+	lastSet,
 	isFirst,
 	isLast,
 	order,
@@ -139,7 +144,7 @@ export default function EditMenuModal({
 		<TrueSheet
 			backgroundColor={COLORS.darker}
 			cornerRadius={24}
-			detents={[0.6, 0.9]}
+			detents={["auto"]}
 			dimmedDetentIndex={0.1}
 			name={sheetName}
 			onDidDismiss={() => {
@@ -147,63 +152,42 @@ export default function EditMenuModal({
 				closeSheet();
 			}}
 		>
-			<View className="px-4 pt-8 pb-4">
-				<View className="mt-1 gap-4">
-					<TouchableOpacity
-						className="w-full flex-row items-center gap-2 rounded-xl bg-secondary px-3 py-2.5 pl-[25%]"
-						onPress={() => setSet(true)}
-					>
-						<Plus color={COLORS.accent} size={24} />
-						<Text className="text-lg text-white">Přidat sérii</Text>
-					</TouchableOpacity>
-					<TouchableOpacity
-						className="w-full flex-row items-center gap-2 rounded-xl bg-secondary px-3 py-2.5 pl-[25%]"
-						onPress={() => setEdit(true)}
-					>
-						<Pencil color={COLORS.accent} size={20} />
-						<Text className="text-lg text-white">Změnit cvik</Text>
-					</TouchableOpacity>
-					<TouchableOpacity
-						className="w-full flex-row items-center gap-2 rounded-xl bg-secondary px-3 py-2.5 pl-[25%]"
-						onPress={() => setNote(true)}
-					>
-						<NotebookPen color={COLORS.accent} size={20} />
-						<Text className="text-lg text-white">Upravit poznámku</Text>
-					</TouchableOpacity>
-					<TouchableOpacity
-						className={`${isFirst ? "bg-secondary/30" : "bg-secondary"} w-full flex-row items-center gap-2 rounded-xl px-3 py-2.5 pl-[23%]`}
-						disabled={isFirst}
-						onPress={handleMoveUp}
-					>
-						<ChevronUp color={COLORS.accent} size={28} />
-						<Text className={`${isFirst ? "text-muted" : "text-text"} text-lg`}>
-							Posunout nahoru
-						</Text>
-					</TouchableOpacity>
-					<TouchableOpacity
-						className={`${isLast ? "bg-secondary/30" : "bg-secondary"} w-full flex-row items-center gap-2 rounded-xl px-3 py-2.5 pl-[23%]`}
-						disabled={isLast}
-						onPress={handleMoveDown}
-					>
-						<ChevronDown color={COLORS.accent} size={28} />
-						<Text className={`${isLast ? "text-muted" : "text-text"} text-lg`}>
-							Posunout dolů
-						</Text>
-					</TouchableOpacity>
-					<TouchableOpacity
-						className="w-full flex-row items-center gap-2 rounded-xl bg-destructive px-3 py-2.5 pl-[24%]"
-						onPress={handleDeleteExercise}
-					>
-						<Ionicons color="white" name="trash-outline" size={24} />
-						<Text className="text-lg text-white">Odstranit cvik</Text>
-					</TouchableOpacity>
-				</View>
+			<View className="px-4 pt-8 pb-10">
+				<SheetMenu
+					items={[
+						{ label: "Přidat sérii", icon: Plus, onPress: () => setSet(true) },
+						{ label: "Změnit cvik", icon: Pencil, onPress: () => setEdit(true) },
+						{ label: "Upravit poznámku", icon: NotebookPen, onPress: () => setNote(true) },
+						{
+							label: "Posunout nahoru",
+							icon: ChevronUp,
+							onPress: handleMoveUp,
+							disabled: isFirst,
+						},
+						{
+							label: "Posunout dolů",
+							icon: ChevronDown,
+							onPress: handleMoveDown,
+							disabled: isLast,
+						},
+						{
+							label: "Odstranit cvik",
+							icon: "trash-outline",
+							onPress: handleDeleteExercise,
+							destructive: true,
+						},
+					]}
+				/>
 			</View>
 
 			<AddSetModal
 				closeParent={closeSheet}
+				exerciseId={catalogExerciseId}
+				lastSet={lastSet}
 				setsLength={setsLength}
 				setVisible={setSet}
+				sheetName={`${NAMES.sheets.trainingAddSet}-menu-${exerciseId}`}
+				trainingId={trainingId}
 				visible={set}
 				workoutExerciseId={exerciseId}
 			/>

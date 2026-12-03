@@ -11,7 +11,6 @@ type MuscleGroupStatsProps = {
 function MuscleGroupStats({ stats }: MuscleGroupStatsProps) {
 	const chartData = useMemo(() => stats.map((item) => item.exerciseCount), [stats]);
 	const labels = useMemo(() => stats.map((item) => item.name), [stats]);
-	const countsByName = useMemo(() => new Map(stats.map((item) => [item.name, item.exerciseCount])), [stats]);
 
 	if (chartData.length === 0) {
 		return null;
@@ -41,9 +40,13 @@ function MuscleGroupStats({ stats }: MuscleGroupStatsProps) {
 		stroke: "#ffffff",
 	};
 
+	// Separate list under the chart: most trained first, bar = share of the most trained group.
+	const sorted = [...stats].sort((a, b) => b.exerciseCount - a.exerciseCount);
+
 	return (
-		<View className="gap-4 rounded-xl bg-secondary">
-			<View className="items-center">
+		// One block: chart on top, then one compact row per group, divided by lines.
+		<View className="overflow-hidden rounded-xl bg-secondary">
+			<View className="items-center border-primary border-b py-2">
 				<RadarChart
 					asterLinesConfig={asterLinesConfig}
 					chartSize={320}
@@ -58,14 +61,25 @@ function MuscleGroupStats({ stats }: MuscleGroupStatsProps) {
 					polygonConfig={polygonConfig}
 				/>
 			</View>
-			<View className="gap-2 px-6 pb-6">
-				{labels.map((label) => (
-					<View className="flex-row items-center gap-3" key={label}>
-						<Text className="flex-1 text-base text-text">{label}</Text>
-						<Text className="text-base text-muted">{countsByName.get(label)}x</Text>
+			{sorted.map((item, index) => (
+				<View
+					className={`flex-row items-center gap-3 px-4 py-2 ${index === sorted.length - 1 ? "" : "border-primary border-b"}`}
+					key={item.name}
+				>
+					<Text className="w-24 text-sm text-text" numberOfLines={1}>
+						{item.name}
+					</Text>
+					<View className="h-1 flex-1 overflow-hidden rounded-full bg-primary">
+						<View
+							className="h-full rounded-full bg-accent"
+							style={{
+								width: `${maxValue > 0 ? (item.exerciseCount / maxValue) * 100 : 0}%`,
+							}}
+						/>
 					</View>
-				))}
-			</View>
+					<Text className="w-9 text-right text-muted text-sm">{item.exerciseCount}x</Text>
+				</View>
+			))}
 		</View>
 	);
 }

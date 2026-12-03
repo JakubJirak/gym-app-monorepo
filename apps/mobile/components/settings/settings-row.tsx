@@ -89,10 +89,16 @@ export function SettingsRow({
 	const disabled =
 		!onPress || trailing.type === "text" || (trailing.type === "action" && (trailing.done || trailing.loading));
 
+	// "lg" rows (profile / stats menus) get the thicker divider of the stat blocks.
+	let divider = "";
+	if (!last) {
+		divider = size === "lg" ? "border-primary border-b-2" : "border-primary border-b";
+	}
+
 	return (
 		<TouchableOpacity
 			activeOpacity={0.7}
-			className={`flex-row items-center gap-4 ${size === "lg" ? "p-5" : "p-4"} ${last ? "" : "border-primary border-b"}`}
+			className={`flex-row items-center gap-4 ${size === "lg" ? "p-5" : "p-4"} ${divider}`}
 			disabled={disabled}
 			onPress={onPress}
 		>

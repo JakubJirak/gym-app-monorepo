@@ -24,9 +24,10 @@ function Stat({
 	onPress?: () => void;
 }) {
 	return (
+		// One cell of the stats block: icon + label on one line, big value below.
 		<TouchableOpacity
 			activeOpacity={0.7}
-			className="flex-1 items-center gap-2 rounded-xl bg-secondary p-5"
+			className="flex-1 items-center gap-2 p-5"
 			disabled={!onPress}
 			onPress={onPress}
 		>
@@ -66,8 +67,9 @@ export default function Profile() {
 			<ScrollView contentContainerClassName="pb-8" showsVerticalScrollIndicator={false}>
 				<ProfileHeader description={overview.description} name={overview.name} />
 
-				<View className="mb-8 flex-row gap-4">
+				<View className="mb-8 flex-row overflow-hidden rounded-xl bg-secondary">
 					<Stat icon="barbell-outline" label="Tréninky" value={overview.workoutCount.toString()} />
+					<View className="w-0.5 bg-primary" />
 					<Stat
 						icon="scale-outline"
 						label="Váha"

@@ -35,5 +35,7 @@ export const NAMES = {
 		signOut: "signOutSheet",
 		bodyWeight: "bodyWeightSheet",
 		trainingLocker: "trainingLockerSheet",
+		routineFromTraining: "routineFromTrainingSheet",
+		updateRoutineFromTraining: "updateRoutineFromTrainingSheet",
 	},
 } as const;
