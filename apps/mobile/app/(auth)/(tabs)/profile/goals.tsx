@@ -1,13 +1,13 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "convex/react";
-import { Pencil, Plus } from "lucide-react-native";
-import { ActivityIndicator, ScrollView, TouchableOpacity, View } from "react-native";
+import { Pencil, Plus, Trophy } from "lucide-react-native";
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import ComponentHeader from "@/components/component-header";
 import CreateGoals from "@/components/goals/create-goals";
 import EditGoals from "@/components/goals/edit-goals";
-import PowerliftingStats from "@/components/goals/powerlifting-stats";
 import UserGoals from "@/components/goals/user-goals";
+import PowerliftingStats from "@/components/stats/powerlifting-stats";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { api } from "../../../../../../packages/convex/convex/_generated/api";
@@ -38,12 +38,21 @@ export default function Goals() {
 			</View>
 
 			<ScrollView className="flex-1 px-3 pb-16" showsVerticalScrollIndicator={false}>
-				<PowerliftingStats
-					benchPR={stats.benchPR}
-					deadliftPR={stats.deadliftPR}
-					squatPR={stats.squatPR}
-					userWeight={profile.weight?.value ?? null}
-				/>
+				<View className="mt-6 gap-4">
+					<View className="flex-row items-center gap-3">
+						<Trophy color={COLORS.accent} size={24} />
+						<Text className="font-bold text-text text-xl">Powerlifting PR</Text>
+					</View>
+					{stats.squatPR + stats.benchPR + stats.deadliftPR === 0 ? (
+						<Text className="text-center text-base text-muted">
+							Pro zobrazení powerlifting statistik si zapište alespoň jednu sérii dřepu,
+							benche nebo deadliftu
+						</Text>
+					) : (
+						// Same block as Statistiky → Přehled.
+						<PowerliftingStats stats={stats} userWeight={profile.weight?.value ?? null} />
+					)}
+				</View>
 				<UserGoals goals={userGoals} stats={stats} />
 				<View className="h-30" />
 			</ScrollView>

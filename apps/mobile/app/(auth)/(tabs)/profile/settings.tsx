@@ -81,7 +81,11 @@ export default function Settings() {
 						value={profile.description?.value ?? "Nenastaveno"}
 					/>
 					<SettingsRow
-						badge={account.emailVerified ? undefined : { text: "Neověřeno", tone: "warn" }}
+						badge={
+							account.emailVerified
+								? { text: "Ověřeno", tone: "ok" }
+								: { text: "Neověřeno", tone: "warn" }
+						}
 						icon="mail-outline"
 						label="E-mail"
 						onPress={() => router.push("/profile/edit/email")}

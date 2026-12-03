@@ -42,7 +42,7 @@ export default function PowerliftingStats({ stats, userWeight }: PowerliftingSta
 
 	return (
 		// One block: the three lifts divided by lines, total centered below.
-		<View className="-mt-2 overflow-hidden rounded-xl bg-secondary">
+		<View className="overflow-hidden rounded-xl bg-secondary">
 			<View className="flex-row border-primary border-b-2">
 				<Lift label="Squat" userWeight={userWeight} value={squatPR} />
 				<View className="w-0.5 bg-primary" />

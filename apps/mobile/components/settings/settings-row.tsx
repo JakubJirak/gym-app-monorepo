@@ -74,6 +74,27 @@ function TrailingView({ trailing }: { trailing: Trailing }) {
 	}
 }
 
+function RowBadge({ badge }: { badge: NonNullable<SettingsRowProps["badge"]> }) {
+	const isOk = badge.tone === "ok";
+	return (
+		<View className={`rounded-full px-2 py-0.5 ${isOk ? "bg-green-900" : "bg-disabled"}`}>
+			<Text className={`text-xs ${isOk ? "text-green-400" : "text-accent"}`}>{badge.text}</Text>
+		</View>
+	);
+}
+
+/**
+ * "lg" rows (profile / stats menus) are bigger and get the thicker divider of the stat blocks;
+ * default rows (settings) are compact.
+ */
+function rowClassName(isLarge: boolean, last: boolean | undefined) {
+	let divider = "";
+	if (!last) {
+		divider = isLarge ? "border-primary border-b-2" : "border-primary border-b";
+	}
+	return `flex-row items-center ${isLarge ? "gap-4 p-5" : "gap-3.5 px-4 py-3"} ${divider}`;
+}
+
 export function SettingsRow({
 	icon,
 	label,
@@ -89,34 +110,24 @@ export function SettingsRow({
 	const disabled =
 		!onPress || trailing.type === "text" || (trailing.type === "action" && (trailing.done || trailing.loading));
 
-	// "lg" rows (profile / stats menus) get the thicker divider of the stat blocks.
-	let divider = "";
-	if (!last) {
-		divider = size === "lg" ? "border-primary border-b-2" : "border-primary border-b";
-	}
+	const isLarge = size === "lg";
 
 	return (
 		<TouchableOpacity
 			activeOpacity={0.7}
-			className={`flex-row items-center gap-4 ${size === "lg" ? "p-5" : "p-4"} ${divider}`}
+			className={rowClassName(isLarge, last)}
 			disabled={disabled}
 			onPress={onPress}
 		>
-			<Ionicons color={destructive ? "#ef4444" : COLORS.accent} name={icon} size={22} />
+			<Ionicons color={destructive ? "#ef4444" : COLORS.accent} name={icon} size={isLarge ? 22 : 20} />
 			<View className="flex-1 gap-0.5">
 				<View className="flex-row items-center gap-2">
-					<Text className={`text-lg ${destructive ? "text-red-500" : "text-text"}`}>{label}</Text>
-					{badge && (
-						<View
-							className={`rounded-full px-2 py-0.5 ${badge.tone === "ok" ? "bg-green-900" : "bg-disabled"}`}
-						>
-							<Text
-								className={`text-xs ${badge.tone === "ok" ? "text-green-400" : "text-accent"}`}
-							>
-								{badge.text}
-							</Text>
-						</View>
-					)}
+					<Text
+						className={`${isLarge ? "text-lg" : "text-base"} ${destructive ? "text-red-500" : "text-text"}`}
+					>
+						{label}
+					</Text>
+					{badge && <RowBadge badge={badge} />}
 				</View>
 				{value && (
 					<Text className="text-muted text-sm" numberOfLines={1}>

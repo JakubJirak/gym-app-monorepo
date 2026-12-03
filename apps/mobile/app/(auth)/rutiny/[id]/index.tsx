@@ -1,10 +1,8 @@
-import { NotebookPen } from "lucide-react-native";
 import { useContext, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 import RoutineExercise from "@/components/routine/routine-exercise";
 import RoutineFooter from "@/components/routine/routine-footer";
 import RoutineWeekdays from "@/components/routine/routine-weekdays";
-import { COLORS } from "@/constants/COLORS";
 import { RoutineContext } from "./_layout";
 
 export default function TrainingById() {
@@ -26,11 +24,6 @@ export default function TrainingById() {
 					ListHeaderComponent={() => (
 						<>
 							<View className="mt-3 flex-row items-center gap-2">
-								<View className="max-w-1/2 flex-row items-center gap-2">
-									<NotebookPen color={COLORS.muted} size={16} />
-									<Text className="text-muted text-sm">{routine.name}</Text>
-								</View>
-
 								<Text className="ml-auto rounded-full bg-secondary px-3 py-2 text-text">
 									Cviky: {routine.exercises.length}
 								</Text>

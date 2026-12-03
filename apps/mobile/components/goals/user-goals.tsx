@@ -16,15 +16,16 @@ export default function UserGoals({
 	}
 
 	return (
-		<View className="mt-12 gap-4">
+		<View className="mt-10 gap-4">
 			<View className="mb-0 flex flex-row items-center gap-3 font-bold text-lg">
 				<Target color={COLORS.accent} size={24} />
 				<Text className="font-bold text-text text-xl">Vaše PR cíle</Text>
 			</View>
-			<View className="gap-6 rounded-xl bg-secondary p-5">
-				<Goal goal={Number(goals.squat)} name="Squat" pr={stats.squatPR} />
-				<Goal goal={Number(goals.bench)} name="Bench" pr={stats.benchPR} />
-				<Goal goal={Number(goals.deadlift)} name="Deadlift" pr={stats.deadliftPR} />
+			{/* One block, lifts divided by lines (same as the PR block above). */}
+			<View className="overflow-hidden rounded-xl bg-secondary">
+				<Goal goal={Number(goals.squat)} last={false} name="Squat" pr={stats.squatPR} />
+				<Goal goal={Number(goals.bench)} last={false} name="Bench" pr={stats.benchPR} />
+				<Goal goal={Number(goals.deadlift)} last name="Deadlift" pr={stats.deadliftPR} />
 			</View>
 		</View>
 	);

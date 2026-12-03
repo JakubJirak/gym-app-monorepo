@@ -112,16 +112,11 @@ type UpdateProps = {
 export function UpdateRoutineFromTrainingSheet({ trainingId, routineName, exerciseCount }: UpdateProps) {
 	const sheetName = updateRoutineSheetName(trainingId);
 	const updateRoutine = useMutation(api.routines.updateRoutineFromWorkout);
-	const [isSaving, setIsSaving] = useState(false);
 
-	const handleUpdate = async () => {
-		setIsSaving(true);
-		try {
-			await updateRoutine({ workoutId: trainingId as Id<"workouts"> });
-			TrueSheet.dismiss(sheetName).catch(() => null);
-		} finally {
-			setIsSaving(false);
-		}
+	const handleUpdate = () => {
+		// Not awaited: nothing on this screen shows the routine, so there's nothing to wait for.
+		updateRoutine({ workoutId: trainingId as Id<"workouts"> }).catch(() => null);
+		TrueSheet.dismiss(sheetName).catch(() => null);
 	};
 
 	return (
@@ -140,12 +135,7 @@ export function UpdateRoutineFromTrainingSheet({ trainingId, routineName, exerci
 				<Text className="text-center text-base text-muted">
 					Rutina „{routineName}“ dostane cviky tohoto tréninku ({exerciseCount}) ve stejném pořadí.
 				</Text>
-				<PrimaryButton
-					icon="sync-outline"
-					label="Aktualizovat rutinu"
-					loading={isSaving}
-					onPress={handleUpdate}
-				/>
+				<PrimaryButton icon="sync-outline" label="Aktualizovat rutinu" onPress={handleUpdate} />
 			</View>
 		</TrueSheet>
 	);

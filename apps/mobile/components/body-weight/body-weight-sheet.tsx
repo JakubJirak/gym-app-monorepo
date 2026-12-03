@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
+import type { OptimisticLocalStore } from "convex/browser";
 import { useMutation } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -25,17 +26,71 @@ type BodyWeightSheetProps = {
 
 const parseWeight = (text: string) => Number(text.replace(",", ".").trim());
 
+/** Placeholder id of an optimistically added entry (replaced by the server's id). */
+const tempId = (date: string) => `temp-${date}` as Id<"bodyWeights">;
+
+type SavedWeight = { date: string; weight: number };
+
+function upsertIntoLists(store: OptimisticLocalStore, saved: SavedWeight) {
+	for (const query of store.getAllQueries(api.bodyWeights.list)) {
+		const { from, to } = query.args;
+		const outside = (from !== undefined && saved.date < from) || (to !== undefined && saved.date > to);
+		if (!query.value || outside) {
+			continue;
+		}
+		const existing = query.value.find((item) => item.date === saved.date);
+		const next = [
+			...query.value.filter((item) => item.date !== saved.date),
+			{ ...saved, _id: existing?._id ?? tempId(saved.date) },
+		].sort((a, b) => a.date.localeCompare(b.date));
+		store.setQuery(api.bodyWeights.list, query.args, next);
+	}
+}
+
+function applyOptimisticUpsert(store: OptimisticLocalStore, args: SavedWeight) {
+	const saved = { date: args.date, weight: Math.round(args.weight * 10) / 10 };
+	upsertIntoLists(store, saved);
+
+	const latest = store.getQuery(api.bodyWeights.latest, {});
+	if (latest !== undefined && (latest === null || saved.date >= latest.date)) {
+		const id = latest?.date === saved.date ? latest._id : tempId(saved.date);
+		store.setQuery(api.bodyWeights.latest, {}, { ...saved, _id: id });
+	}
+	const earliest = store.getQuery(api.bodyWeights.earliestDate, {});
+	if (earliest !== undefined && (earliest === null || saved.date < earliest)) {
+		store.setQuery(api.bodyWeights.earliestDate, {}, saved.date);
+	}
+}
+
+function applyOptimisticRemove(store: OptimisticLocalStore, { entryId }: { entryId: Id<"bodyWeights"> }) {
+	const remaining: BodyWeightEntry[] = [];
+	for (const query of store.getAllQueries(api.bodyWeights.list)) {
+		if (!query.value) {
+			continue;
+		}
+		const next = query.value.filter((item) => item._id !== entryId);
+		remaining.push(...next);
+		store.setQuery(api.bodyWeights.list, query.args, next);
+	}
+	const latest = store.getQuery(api.bodyWeights.latest, {});
+	if (latest && latest._id === entryId) {
+		// Newest entry still known on this device; the server answer replaces it shortly.
+		const newest = remaining.sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
+		store.setQuery(api.bodyWeights.latest, {}, newest);
+	}
+}
+
 /** Add or edit a body weight entry (one per day; adding on an existing day overwrites it). */
 export default function BodyWeightSheet({ entry, lastWeight, onDismiss, sheetName }: BodyWeightSheetProps) {
 	const name = sheetName ?? NAMES.sheets.bodyWeight;
-	const upsert = useMutation(api.bodyWeights.upsert);
-	const remove = useMutation(api.bodyWeights.remove);
+	// Optimistic: the weight screens / home reminder update right away, the server catches up.
+	const upsert = useMutation(api.bodyWeights.upsert).withOptimisticUpdate(applyOptimisticUpsert);
+	const remove = useMutation(api.bodyWeights.remove).withOptimisticUpdate(applyOptimisticRemove);
 	const inputRef = useRef<TextInput>(null);
 
 	const [weight, setWeight] = useState("");
 	const [date, setDate] = useState(new Date());
 	const [error, setError] = useState<string | null>(null);
-	const [isSaving, setIsSaving] = useState(false);
 
 	// Reset the form whenever the sheet is opened for another entry / for adding.
 	useEffect(() => {
@@ -49,36 +104,27 @@ export default function BodyWeightSheet({ entry, lastWeight, onDismiss, sheetNam
 	const value = parseWeight(weight);
 	const isValid = Number.isFinite(value) && value >= 10 && value <= 500;
 
-	const close = () => TrueSheet.dismiss(name);
-
-	const handleSave = async () => {
-		if (!isValid || isSaving) {
-			setError(isValid ? null : "Zadejte váhu mezi 10 a 500 kg.");
-			return;
-		}
-		setIsSaving(true);
-		try {
-			await upsert({ date: entry ? entry.date : toLocalISODateString(date), weight: value });
-			close();
-		} catch {
-			setError("Váhu se nepodařilo uložit.");
-		} finally {
-			setIsSaving(false);
-		}
+	const close = () => {
+		TrueSheet.dismiss(name).catch(() => null);
 	};
 
-	const handleDelete = async () => {
+	const handleSave = () => {
+		if (!isValid) {
+			setError("Zadejte váhu mezi 10 a 500 kg.");
+			return;
+		}
+		// Not awaited: the optimistic update shows the value at once (rolled back if the server refuses).
+		upsert({ date: entry ? entry.date : toLocalISODateString(date), weight: value }).catch(() => null);
+		close();
+	};
+
+	const handleDelete = () => {
 		if (!entry) {
 			return;
 		}
-		// Delete first: dismissing the sheet resets `entry` (onDismiss) and the dismiss promise
-		// isn't guaranteed to resolve, so waiting for it could skip the delete.
-		try {
-			await remove({ entryId: entry._id });
-			close();
-		} catch {
-			setError("Záznam se nepodařilo smazat.");
-		}
+		// Fire the delete before dismissing: dismissing resets `entry` (onDismiss).
+		remove({ entryId: entry._id }).catch(() => null);
+		close();
 	};
 
 	return (
@@ -104,7 +150,6 @@ export default function BodyWeightSheet({ entry, lastWeight, onDismiss, sheetNam
 						disabled={!isValid}
 						icon="checkmark"
 						label={entry ? "Uložit" : "Zapsat váhu"}
-						loading={isSaving}
 						onPress={handleSave}
 					/>
 				</View>

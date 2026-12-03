@@ -20,23 +20,49 @@ type LockerSheetProps = {
 /** Set / change / remove the gym locker number of a training (1–3 digits). */
 export default function LockerSheet({ trainingId, lockerNumber }: LockerSheetProps) {
 	const name = `${NAMES.sheets.trainingLocker}-${trainingId}`;
-	const setLocker = useMutation(api.workouts.setWorkoutLocker);
+	// Optimistic: the number shows in the training right away, the server catches up.
+	const setLocker = useMutation(api.workouts.setWorkoutLocker).withOptimisticUpdate((store, args) => {
+		const nextNumber = args.lockerNumber?.trim() || null;
+		for (const query of store.getAllQueries(api.workouts.getWorkoutById)) {
+			if (query.value && query.args.workoutId === args.workoutId) {
+				store.setQuery(api.workouts.getWorkoutById, query.args, {
+					...query.value,
+					lockerNumber: nextNumber,
+				});
+			}
+		}
+	});
 	const inputRef = useRef<TextInput>(null);
 	const [value, setValue] = useState(lockerNumber ?? "");
-	const [isSaving, setIsSaving] = useState(false);
+	// Number the open sheet was opened with. The optimistic update changes `lockerNumber` right
+	// after saving, while the sheet is still closing: without this the delete button and the new
+	// value would flash in. Synced from the prop only while the sheet is closed.
+	const [shownNumber, setShownNumber] = useState(lockerNumber);
+	const isOpenRef = useRef(false);
 
 	useEffect(() => {
-		setValue(lockerNumber ?? "");
+		if (!isOpenRef.current) {
+			setShownNumber(lockerNumber);
+			setValue(lockerNumber ?? "");
+		}
 	}, [lockerNumber]);
 
-	const save = async (next: string | null) => {
-		setIsSaving(true);
-		try {
-			await setLocker({ workoutId: trainingId as Id<"workouts">, lockerNumber: next });
-			TrueSheet.dismiss(name).catch(() => null);
-		} finally {
-			setIsSaving(false);
-		}
+	const handleDidPresent = () => {
+		isOpenRef.current = true;
+		inputRef.current?.focus();
+	};
+
+	const handleDidDismiss = () => {
+		isOpenRef.current = false;
+		setShownNumber(lockerNumber);
+		setValue(lockerNumber ?? "");
+	};
+
+	const save = (next: string | null) => {
+		isOpenRef.current = true;
+		// Not awaited: shown at once via the optimistic update (rolled back if the server refuses).
+		setLocker({ workoutId: trainingId as Id<"workouts">, lockerNumber: next }).catch(() => null);
+		TrueSheet.dismiss(name).catch(() => null);
 	};
 
 	const isValid = LOCKER_NUMBER_REGEX.test(value);
@@ -49,11 +75,10 @@ export default function LockerSheet({ trainingId, lockerNumber }: LockerSheetPro
 			dimmedDetentIndex={0.1}
 			footer={() => (
 				<View className="mb-6 flex-row gap-3">
-					{lockerNumber && (
+					{shownNumber && (
 						<TouchableOpacity
 							accessibilityLabel="Odebrat číslo skříňky"
 							className="items-center justify-center rounded-2xl bg-destructive px-4"
-							disabled={isSaving}
 							onPress={() => save(null)}
 						>
 							<MaterialCommunityIcons color="white" name="trash-can-outline" size={24} />
@@ -64,15 +89,14 @@ export default function LockerSheet({ trainingId, lockerNumber }: LockerSheetPro
 						disabled={!isValid}
 						icon="checkmark"
 						label="Uložit"
-						loading={isSaving}
 						onPress={() => save(value)}
 					/>
 				</View>
 			)}
 			footerStyle={{ paddingHorizontal: 16 }}
 			name={name}
-			onDidDismiss={() => setValue(lockerNumber ?? "")}
-			onDidPresent={() => inputRef.current?.focus()}
+			onDidDismiss={handleDidDismiss}
+			onDidPresent={handleDidPresent}
 		>
 			<View className="gap-4 px-4 pt-8 pb-24">
 				<View className="mt-1 flex-row items-center justify-center gap-2">
