@@ -19,8 +19,8 @@
         "gradleCommand": "generateCodegenArtifactsFromSchema :app:assembleRelease"
       },
       "env": {
-        "EXPO_PUBLIC_CONVEX_URL": "https://sensible-pika-993.convex.cloud",
-        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://sensible-pika-993.convex.site"
+        "EXPO_PUBLIC_CONVEX_URL": "https://impressive-penguin-47.eu-west-1.convex.cloud",
+        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://impressive-penguin-47.eu-west-1.convex.site"
       }
     }
   },

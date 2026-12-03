@@ -113,7 +113,7 @@ function PrivacyPolicy() {
 				<LegalList>
 					<li>
 						<strong>Convex, Inc.</strong> (USA): databáze a backend aplikace. Data jsou uložena
-						v datovém centru v regionu US East (Severní Virginie, USA).
+						v datovém centru v regionu EU West (Irsko, EU).
 					</li>
 					<li>
 						<strong>Vlastní server provozovatele</strong>: provoz webové aplikace.
@@ -125,10 +125,11 @@ function PrivacyPolicy() {
 					</li>
 				</LegalList>
 				<p>
-					Protože jsou data ukládána a e-maily odesílány v USA, dochází k předání osobních údajů do
-					třetí země. Předání probíhá na základě odpovídajících záruk podle kapitoly V GDPR, zejména
-					standardních smluvních doložek schválených Evropskou komisí, případně rámce EU-US Data
-					Privacy Framework, pokud se na zpracovatele vztahuje.
+					Databáze je uložena v EU, ale Convex i Resend jsou americké společnosti a e-maily jsou
+					odesílány z USA, proto může docházet k předání osobních údajů do třetí země. Předání
+					probíhá na základě odpovídajících záruk podle kapitoly V GDPR, zejména standardních
+					smluvních doložek schválených Evropskou komisí, případně rámce EU-US Data Privacy
+					Framework, pokud se na zpracovatele vztahuje.
 				</p>
 				<p>
 					Jinak údaje třetím osobám nepředáváme, pokud nám to neukládá zákon (např. na žádost orgánů
