@@ -6,9 +6,9 @@ const sectionValidator = v.object({
 	items: v.array(v.string()),
 });
 
-/** Public list of published releases, newest first. Readable without login (landing page, mobile app). */
 const RELEASED_AT_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Public list of published releases, newest first. Readable without login (landing page, mobile app). */
 export const list = query({
 	args: {},
 	handler: async (ctx) =>

@@ -18,8 +18,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_CONVEX_URL": "https://efficient-cricket-974.convex.cloud",
-        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://efficient-cricket-974.convex.site"
+        "EXPO_PUBLIC_CONVEX_URL": "https://sensible-pika-993.convex.cloud",
+        "EXPO_PUBLIC_CONVEX_SITE_URL": "https://sensible-pika-993.convex.site"
       }
     }
   },
