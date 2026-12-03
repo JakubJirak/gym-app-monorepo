@@ -27,10 +27,7 @@ const News = () => {
 	const hiddenCount = releases.length - VISIBLE_BY_DEFAULT;
 
 	return (
-		<section
-			className="w-full scroll-mt-20 bg-bg px-6 py-16 md:px-20 md:py-28 lg:px-32 lg:py-40"
-			id="novinky"
-		>
+		<section className="w-full scroll-mt-20 bg-bg px-6 py-16 md:px-20 md:py-28 lg:px-32 lg:py-40" id="novinky">
 			<div className="mx-auto flex max-w-[75%] flex-col xl:max-w-225">
 				<h3 className="mb-12 font-bold text-2xl md:mb-16 md:text-4xl lg:text-5xl/14">NOVINKY</h3>
 
@@ -46,12 +43,16 @@ const News = () => {
 
 							<div className="flex flex-col gap-6 md:pt-2">
 								{release.description && (
-									<p className="text-base text-foreground/90 md:text-lg">{release.description}</p>
+									<p className="text-base text-foreground/90 md:text-lg">
+										{release.description}
+									</p>
 								)}
 
 								{release.sections.map((section) => (
 									<div key={section.title}>
-										<p className="mb-2 font-semibold text-muted-foreground text-sm">{section.title}</p>
+										<p className="mb-2 font-semibold text-muted-foreground text-sm">
+											{section.title}
+										</p>
 										<ul className="flex flex-col gap-2">
 											{section.items.map((item) => {
 												const { term, text } = splitItem(item);
@@ -60,7 +61,11 @@ const News = () => {
 														className="relative pl-5 text-foreground/90 text-sm leading-relaxed before:absolute before:top-[0.6em] before:left-0 before:size-1.5 before:rounded-full before:bg-orange md:text-base"
 														key={item}
 													>
-														{term && <span className="font-semibold text-foreground">{term}: </span>}
+														{term && (
+															<span className="font-semibold text-foreground">
+																{term}:{" "}
+															</span>
+														)}
 														{text}
 													</li>
 												);

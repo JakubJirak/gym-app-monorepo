@@ -2,17 +2,53 @@ import { Ionicons } from "@expo/vector-icons";
 import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "convex/react";
 import { useRouter } from "expo-router";
-import { Weight } from "lucide-react-native";
+import type React from "react";
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import Links from "@/components/profile/links";
+import { formatKg } from "@/components/body-weight/format";
 import ProfileHeader from "@/components/profile/profile-header";
+import { SettingsRow, SettingsSection } from "@/components/settings/settings-row";
 import { COLORS } from "@/constants/COLORS";
 import { api } from "../../../../../../packages/convex/convex/_generated/api";
 
+type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
+
+function Stat({
+	icon,
+	value,
+	label,
+	onPress,
+}: {
+	icon: IoniconName;
+	value: string;
+	label: string;
+	onPress?: () => void;
+}) {
+	return (
+		// One cell of the stats block: icon + label on one line, big value below.
+		<TouchableOpacity
+			activeOpacity={0.7}
+			className="flex-1 items-center gap-2 p-5"
+			disabled={!onPress}
+			onPress={onPress}
+		>
+			<View className="flex-row items-center justify-center gap-1.5">
+				<Ionicons color={COLORS.accent} name={icon} size={18} />
+				<Text className="text-base text-muted" numberOfLines={1}>
+					{label}
+				</Text>
+			</View>
+			<Text className="font-bold text-3xl text-text" numberOfLines={1}>
+				{value}
+			</Text>
+		</TouchableOpacity>
+	);
+}
+
 export default function Profile() {
 	const isFocused = useIsFocused();
-	const overview = useQuery(api.profile.getMobileProfileOverview, isFocused ? {} : "skip");
 	const router = useRouter();
+
+	const overview = useQuery(api.profile.getMobileProfileOverview, isFocused ? {} : "skip");
 
 	if (overview === undefined) {
 		return (
@@ -28,54 +64,64 @@ export default function Profile() {
 
 	return (
 		<View className="flex-1 bg-primary px-4">
-			<ProfileHeader text={overview.name} />
-			<ScrollView showsVerticalScrollIndicator={false}>
-				<View className="mt-2 mb-6 flex-row items-center gap-6">
-					<View className="h-22.5 w-22.5 rounded-full bg-gray-700" />
-					<View className="gap-1">
-						<Text className="font-semibold text-3xl text-text">{overview.name}</Text>
-						{overview.description && (
-							<Text className="text-muted text-xl">{overview.description}</Text>
-						)}
-					</View>
+			<ScrollView contentContainerClassName="pb-8" showsVerticalScrollIndicator={false}>
+				<ProfileHeader description={overview.description} name={overview.name} />
+
+				<View className="mb-8 flex-row overflow-hidden rounded-xl bg-secondary">
+					<Stat icon="barbell-outline" label="Tréninky" value={overview.workoutCount.toString()} />
+					<View className="w-0.5 bg-primary" />
+					<Stat
+						icon="scale-outline"
+						label="Váha"
+						onPress={() => router.push("/profile/telesna-vaha")}
+						value={overview.weight ? formatKg(Number(overview.weight)) : "–"}
+					/>
 				</View>
 
-				<View className="flex-row gap-5.5">
-					<TouchableOpacity
-						className="w-[47%] items-center gap-2 rounded-xl bg-secondary p-3"
-						onPress={() => router.push("/trainings")}
-					>
-						<View className="flex-row items-center gap-2">
-							<Ionicons color={COLORS.muted} name="calendar-clear-outline" size={20} />
-							<Text className="text-lg text-muted">Tréninky</Text>
-						</View>
-						<Text className="text-lg text-text tracking-wider">{overview.workoutCount}</Text>
-					</TouchableOpacity>
+				<View className="gap-7">
+					<SettingsSection title="Trénink">
+						<SettingsRow
+							icon="barbell-outline"
+							label="Cviky"
+							onPress={() => router.push("/profile/exercises")}
+							size="lg"
+							trailing={{ type: "nav" }}
+						/>
+						<SettingsRow
+							icon="layers-outline"
+							label="Rutiny"
+							onPress={() => router.push("/profile/rutiny")}
+							size="lg"
+							trailing={{ type: "nav" }}
+						/>
+						<SettingsRow
+							icon="funnel-outline"
+							label="Kategorie"
+							last
+							onPress={() => router.push("/profile/filtry")}
+							size="lg"
+							trailing={{ type: "nav" }}
+						/>
+					</SettingsSection>
 
-					<TouchableOpacity
-						activeOpacity={0.7}
-						className="w-[47%] items-center gap-2 rounded-xl bg-secondary p-3"
-						onPress={() => router.push("/profile/edit/vaha")}
-					>
-						<View className="flex-row items-center gap-2">
-							<Weight color={COLORS.muted} size={20} />
-							<Text className="text-lg text-muted">Váha</Text>
-						</View>
-						<Text
-							className={
-								overview.weight
-									? "text-lg text-text tracking-wider"
-									: "text-base text-muted"
-							}
-						>
-							{overview.weight ? `${overview.weight} kg` : "Nenastaveno"}
-						</Text>
-					</TouchableOpacity>
+					<SettingsSection title="Cíle a pokrok">
+						<SettingsRow
+							icon="trophy-outline"
+							label="Powerlifting cíle"
+							onPress={() => router.push("/profile/goals")}
+							size="lg"
+							trailing={{ type: "nav" }}
+						/>
+						<SettingsRow
+							icon="scale-outline"
+							label="Tělesná váha"
+							last
+							onPress={() => router.push("/profile/telesna-vaha")}
+							size="lg"
+							trailing={{ type: "nav" }}
+						/>
+					</SettingsSection>
 				</View>
-
-				<View className="my-8 h-0.5 w-full bg-secondary" />
-
-				<Links />
 			</ScrollView>
 		</View>
 	);

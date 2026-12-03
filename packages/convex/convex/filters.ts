@@ -144,7 +144,7 @@ export const getFilterSummaries = query({
 		})
 	),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}
@@ -175,7 +175,7 @@ export const getFiltersWithUsage = query({
 		})
 	),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}

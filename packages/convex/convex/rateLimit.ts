@@ -42,6 +42,8 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
 	addRoutine: { kind: "token bucket", rate: 10, period: MINUTE },
 	updateRoutine: { kind: "token bucket", rate: 10, period: MINUTE },
 	deleteRoutine: { kind: "token bucket", rate: 10, period: MINUTE },
+	createRoutineFromWorkout: { kind: "token bucket", rate: 10, period: MINUTE },
+	updateRoutineFromWorkout: { kind: "token bucket", rate: 10, period: MINUTE },
 
 	// Routine exercise endpoints
 	getRoutineExercises: { kind: "token bucket", rate: 10, period: MINUTE },
@@ -74,6 +76,10 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
 	addUserWeight: { kind: "token bucket", rate: 10, period: MINUTE },
 	updateUserWeight: { kind: "token bucket", rate: 10, period: MINUTE },
 	deleteUserWeight: { kind: "token bucket", rate: 10, period: MINUTE },
+
+	// Body weight history
+	upsertBodyWeight: { kind: "token bucket", rate: 20, period: MINUTE },
+	deleteBodyWeight: { kind: "token bucket", rate: 20, period: MINUTE },
 
 	// Description endpoints
 	getDescription: { kind: "token bucket", rate: 10, period: MINUTE },

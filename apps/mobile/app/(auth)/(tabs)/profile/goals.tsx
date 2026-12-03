@@ -34,7 +34,7 @@ export default function Goals() {
 	return (
 		<View className="flex-1 bg-primary">
 			<View className="px-3">
-				<ComponentHeader fallbackRoute="/(auth)/(tabs)/profile" text="Váhy a cíle" />
+				<ComponentHeader fallbackRoute="/(auth)/(tabs)/profile" text="Powerlifting cíle" />
 			</View>
 
 			<ScrollView className="flex-1 px-3 pb-16" showsVerticalScrollIndicator={false}>

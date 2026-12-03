@@ -64,87 +64,90 @@ export default function WeeklyStats({ currentWeek }: WeeklyStatsProps) {
 				<Calendar color={COLORS.accent} size={20} />
 				<Text className="font-semibold text-text text-xl">Tento týden</Text>
 			</View>
-			<TouchableOpacity
-				activeOpacity={0.8}
-				className="rounded-xl bg-secondary px-3 py-3"
-				onPress={handleCalendarPress}
-			>
-				<View className="flex-row justify-between gap-3">
-					{weekDays.map((day) => {
-						const hasTraining = trainingDates.includes(day.dateString);
-						const isToday = day.dateString === toLocalISODateString(today);
-						const dayTraining = currentWeek.workouts.find(
-							(workout) => workout.workoutDate === day.dateString
-						);
+			{/* Days and totals share one block divided by a line (same as other grouped lists). */}
+			<View className="overflow-hidden rounded-xl bg-secondary">
+				<TouchableOpacity
+					activeOpacity={0.8}
+					className="border-primary border-b px-3 py-3"
+					onPress={handleCalendarPress}
+				>
+					<View className="flex-row justify-between gap-3">
+						{weekDays.map((day) => {
+							const hasTraining = trainingDates.includes(day.dateString);
+							const isToday = day.dateString === toLocalISODateString(today);
+							const dayTraining = currentWeek.workouts.find(
+								(workout) => workout.workoutDate === day.dateString
+							);
 
-						const backgroundColor = hasTraining ? `${COLORS.accent}99` : COLORS.darker;
+							const backgroundColor = hasTraining ? `${COLORS.accent}99` : COLORS.darker;
 
-						let textColor = COLORS.muted;
-						if (hasTraining) {
-							textColor = "white";
-						} else if (isToday) {
-							textColor = COLORS.accent;
-						}
-
-						const handleDayPress = (e: GestureResponderEvent) => {
-							if (dayTraining) {
-								e.stopPropagation();
-								router.push({
-									pathname: "/training/[id]",
-									params: { id: dayTraining._id },
-								});
+							let textColor = COLORS.muted;
+							if (hasTraining) {
+								textColor = "white";
+							} else if (isToday) {
+								textColor = COLORS.accent;
 							}
-						};
 
-						return (
-							<View className="flex-1 items-center gap-1" key={day.dateString}>
-								<Text className="text-muted text-xs">{day.dayName}</Text>
-								<TouchableOpacity
-									activeOpacity={hasTraining ? 0.7 : 1}
-									className="h-10 w-10 items-center justify-center rounded-lg"
-									disabled={!hasTraining}
-									onPress={handleDayPress}
-									style={{
-										backgroundColor,
-									}}
-								>
-									<Text
-										className="text-sm"
+							const handleDayPress = (e: GestureResponderEvent) => {
+								if (dayTraining) {
+									e.stopPropagation();
+									router.push({
+										pathname: "/training/[id]",
+										params: { id: dayTraining._id },
+									});
+								}
+							};
+
+							return (
+								<View className="flex-1 items-center gap-1" key={day.dateString}>
+									<Text className="text-muted text-xs">{day.dayName}</Text>
+									<TouchableOpacity
+										activeOpacity={hasTraining ? 0.7 : 1}
+										className="h-10 w-10 items-center justify-center rounded-lg"
+										disabled={!hasTraining}
+										onPress={handleDayPress}
 										style={{
-											color: textColor,
-											fontWeight: hasTraining ? "bold" : "normal",
+											backgroundColor,
 										}}
 									>
-										{day.dayNumber}
-									</Text>
-								</TouchableOpacity>
-							</View>
-						);
-					})}
-				</View>
-			</TouchableOpacity>
+										<Text
+											className="text-sm"
+											style={{
+												color: textColor,
+												fontWeight: hasTraining ? "bold" : "normal",
+											}}
+										>
+											{day.dayNumber}
+										</Text>
+									</TouchableOpacity>
+								</View>
+							);
+						})}
+					</View>
+				</TouchableOpacity>
 
-			<View className="rounded-xl bg-secondary px-3 py-2">
-				<View className="flex-row justify-between gap-4">
-					<TouchableOpacity
-						activeOpacity={0.7}
-						className="flex-1 items-center gap-0.5 rounded-lg bg-darker py-2.5"
-						onPress={() => router.push("/(auth)/(tabs)/trainings")}
-					>
-						<Calendar color={COLORS.muted} size={18} />
-						<Text className="mt-1 font-bold text-text">{currentWeek.workoutCount}</Text>
-					</TouchableOpacity>
-					<View className="flex-1 items-center gap-0.5 rounded-lg bg-darker py-2.5">
-						<TrendingUp color={COLORS.muted} size={18} />
-						<Text className="mt-1 font-bold text-text">{currentWeek.setCount}</Text>
-					</View>
-					<View className="flex-1 items-center gap-0.5 rounded-lg bg-darker py-2.5">
-						<Weight color={COLORS.muted} size={18} />
-						<Text className="mt-1 font-bold text-text">{totalWeight}t</Text>
-					</View>
-					<View className="flex-1 items-center gap-0.5 rounded-lg bg-darker py-2.5">
-						<Repeat color={COLORS.muted} size={18} />
-						<Text className="mt-1 font-bold text-text">{currentWeek.repCount}</Text>
+				<View className="px-3 py-3">
+					<View className="flex-row justify-between gap-4">
+						<TouchableOpacity
+							activeOpacity={0.7}
+							className="flex-1 items-center gap-0.5 rounded-lg bg-darker py-2.5"
+							onPress={() => router.push("/(auth)/(tabs)/trainings")}
+						>
+							<Calendar color={COLORS.muted} size={18} />
+							<Text className="mt-1 font-bold text-text">{currentWeek.workoutCount}</Text>
+						</TouchableOpacity>
+						<View className="flex-1 items-center gap-0.5 rounded-lg bg-darker py-2.5">
+							<TrendingUp color={COLORS.muted} size={18} />
+							<Text className="mt-1 font-bold text-text">{currentWeek.setCount}</Text>
+						</View>
+						<View className="flex-1 items-center gap-0.5 rounded-lg bg-darker py-2.5">
+							<Weight color={COLORS.muted} size={18} />
+							<Text className="mt-1 font-bold text-text">{totalWeight}t</Text>
+						</View>
+						<View className="flex-1 items-center gap-0.5 rounded-lg bg-darker py-2.5">
+							<Repeat color={COLORS.muted} size={18} />
+							<Text className="mt-1 font-bold text-text">{currentWeek.repCount}</Text>
+						</View>
 					</View>
 				</View>
 			</View>

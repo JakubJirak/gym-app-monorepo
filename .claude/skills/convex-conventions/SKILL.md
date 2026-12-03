@@ -12,13 +12,20 @@ Read `schema.ts` and the neighbouring module before writing new code. Copy the c
 ```ts
 import { authComponent } from "./auth";
 
+// mutations: getAuthUser throws ConvexError("Unauthenticated") when nobody is signed in
 const user = await authComponent.getAuthUser(ctx);
 if (!user) {
-	throw new Error("Unauthorized");   // mutations
-	// return [] / null / { page: [], isDone: true, continueCursor: "" }   // queries: return an empty result, never throw
+	throw new Error("Unauthorized");
+}
+
+// queries: safeGetAuthUser returns undefined instead of throwing
+const user = await authComponent.safeGetAuthUser(ctx);
+if (!user) {
+	return []; // or null / { page: [], isDone: true, continueCursor: "" }
 }
 const userId = user._id;
 ```
+- Queries **must** use `safeGetAuthUser`. `getAuthUser` throws when the user no longer exists, for example right after sign-out or account deletion while screens still have live subscriptions, and that crashes the UI.
 - Queries return an empty value when nobody is signed in, so the UI doesn't crash after logout. Mutations throw.
 - Never take `userId` as an argument from the client. Always read it from `authComponent`.
 

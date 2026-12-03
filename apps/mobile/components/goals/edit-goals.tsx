@@ -2,7 +2,8 @@ import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useMutation } from "convex/react";
 import { Pencil } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { api } from "../../../../packages/convex/convex/_generated/api";
@@ -62,17 +63,13 @@ export default function EditGoals({ squatDef, benchDef, deadliftDef, goalId, she
 			detents={[0.8, 1]}
 			dimmedDetentIndex={0.1}
 			footer={
-				<TouchableOpacity
-					className="mx-4 mb-6 flex-row items-center justify-center rounded-2xl py-3"
+				<PrimaryButton
+					className="mx-4 mb-6"
 					disabled={disabled}
+					icon={Pencil}
+					label="Upravit cíle"
 					onPress={handleSave}
-					style={{
-						backgroundColor: disabled ? COLORS.disabled : COLORS.accent,
-					}}
-				>
-					<Pencil color="white" size={20} />
-					<Text className="px-3 py-1 text-center font-bold text-lg text-text">Upravit cíle</Text>
-				</TouchableOpacity>
+				/>
 			}
 			name={sheetId}
 			onDidPresent={handlePresent}

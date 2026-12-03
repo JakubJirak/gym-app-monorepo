@@ -1,6 +1,7 @@
 import { usePaginatedQuery, useQuery } from "convex/react";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, View } from "react-native";
+import type { PopoverAnchor } from "@/components/popover-menu";
 import Categories from "@/components/trainings/categories";
 import EmptyList from "@/components/trainings/empty-list";
 import Training from "@/components/trainings/training";
@@ -13,7 +14,7 @@ export default function Trainings() {
 	const [selectedFilterId, setSelectedFilterId] = useState<string | undefined>(undefined);
 	const [selectedWorkout, setSelectedWorkout] = useState<ActionWorkout | null>(null);
 	const [menuVisible, setMenuVisible] = useState(false);
-	const [menuPosition, setMenuPosition] = useState({ x: 0, y: 0 });
+	const [menuAnchor, setMenuAnchor] = useState<PopoverAnchor>({ top: 0, bottom: 0 });
 	const categories = useQuery(api.filters.getFilterSummaries);
 	const { results, status, loadMore } = usePaginatedQuery(
 		api.workouts.getUserWorkoutPage,
@@ -85,9 +86,9 @@ export default function Trainings() {
 							filter={filter}
 							id={item._id}
 							note={item.name}
-							onLongPress={(position) => {
+							onLongPress={(anchor) => {
 								setSelectedWorkout(item);
-								setMenuPosition(position);
+								setMenuAnchor(anchor);
 								setMenuVisible(true);
 							}}
 						/>
@@ -99,10 +100,12 @@ export default function Trainings() {
 			/>
 
 			<TrainingActions
-				menuPosition={menuPosition}
+				anchor={menuAnchor}
 				menuVisible={menuVisible}
 				onClose={closeMenu}
-				workout={selectedWorkout}
+				scope="list"
+				// Live row data, so e.g. the share sheet reflects sharing toggled while it is open.
+				workout={displayedResults.find((item) => item._id === selectedWorkout?._id) ?? selectedWorkout}
 			/>
 		</View>
 	);

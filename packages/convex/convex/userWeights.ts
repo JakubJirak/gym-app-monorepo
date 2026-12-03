@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
+import { recordLegacyWeight } from "./bodyWeights";
 import { rateLimiter } from "./rateLimit";
 import { validateLegacyNumberString } from "./validation";
 
@@ -48,6 +49,8 @@ export const addUserWeight = mutation({
 			.query("userWeights")
 			.withIndex("by_userId", (q) => q.eq("userId", userId))
 			.first();
+		// Keep the body weight history in sync (released app versions only write here).
+		await recordLegacyWeight(ctx, userId, weight);
 		if (existing) {
 			await ctx.db.patch(existing._id, { weight });
 			return "Weight updated successfully";
@@ -82,9 +85,10 @@ export const updateUserWeight = mutation({
 			throw new Error("Unauthorized");
 		}
 
-		await ctx.db.patch(args.weightId, {
-			weight: validateLegacyNumberString(args.changeWeight, "Weight"),
-		});
+		const weight = validateLegacyNumberString(args.changeWeight, "Weight");
+		await ctx.db.patch(args.weightId, { weight });
+		// Keep the body weight history in sync (released app versions only write here).
+		await recordLegacyWeight(ctx, userId, weight);
 
 		return "Weight updated successfully";
 	},

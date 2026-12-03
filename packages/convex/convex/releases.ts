@@ -6,6 +6,8 @@ const sectionValidator = v.object({
 	items: v.array(v.string()),
 });
 
+const RELEASED_AT_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
 /** Public list of published releases, newest first. Readable without login (landing page, mobile app). */
 export const list = query({
 	args: {},
@@ -42,7 +44,7 @@ export const upsert = internalMutation({
 		published: v.optional(v.boolean()),
 	},
 	handler: async (ctx, args) => {
-		if (!/^\d{4}-\d{2}-\d{2}$/.test(args.releasedAt)) {
+		if (!RELEASED_AT_REGEX.test(args.releasedAt)) {
 			throw new Error(`releasedAt must be YYYY-MM-DD, got "${args.releasedAt}"`);
 		}
 		const data = {

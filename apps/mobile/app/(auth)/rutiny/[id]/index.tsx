@@ -3,6 +3,7 @@ import { useContext, useState } from "react";
 import { FlatList, Text, View } from "react-native";
 import RoutineExercise from "@/components/routine/routine-exercise";
 import RoutineFooter from "@/components/routine/routine-footer";
+import RoutineWeekdays from "@/components/routine/routine-weekdays";
 import { COLORS } from "@/constants/COLORS";
 import { RoutineContext } from "./_layout";
 
@@ -50,6 +51,13 @@ export default function TrainingById() {
 									{routine.filter?.name}
 								</Text>
 							</View>
+							<RoutineWeekdays
+								hideFromHome={routine.hideFromHome}
+								routineId={routine._id}
+								weekdays={routine.weekdays}
+							/>
+							{/* Space between the quick start settings and the exercise list */}
+							<View className="h-4" />
 						</>
 					)}
 					renderItem={({ item }) => (

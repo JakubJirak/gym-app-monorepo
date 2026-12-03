@@ -6,16 +6,17 @@ type ExerciseProps = {
 	usageCount: number;
 	editable: boolean;
 	onPress: () => void;
+	/** Last row of the group: no divider below. */
+	isLast: boolean;
 };
 
-export default function Exercise({ name, usageCount, editable, onPress }: ExerciseProps) {
+/** One row of a muscle-group list (rows share one rounded block, divided by lines). */
+export default function Exercise({ name, usageCount, editable, onPress, isLast }: ExerciseProps) {
+	const rowClass = `flex-row items-center justify-between px-4 py-3.5 ${isLast ? "" : "border-primary border-b"}`;
+
 	if (editable) {
 		return (
-			<TouchableOpacity
-				activeOpacity={0.7}
-				className="mb-2 flex-row items-center justify-between rounded-xl bg-secondary px-4 py-3"
-				onPress={onPress}
-			>
+			<TouchableOpacity activeOpacity={0.7} className={rowClass} onPress={onPress}>
 				<Text className="flex-1 text-base text-text">{name}</Text>
 				<Text className="text-base text-muted">{usageCount}x</Text>
 				<View className="ml-4">
@@ -26,7 +27,7 @@ export default function Exercise({ name, usageCount, editable, onPress }: Exerci
 	}
 
 	return (
-		<View className="mb-2 flex-row items-center justify-between rounded-xl bg-secondary px-4 py-3">
+		<View className={rowClass}>
 			<Text className="flex-1 text-base text-text">{name}</Text>
 			<Text className="text-base text-muted">{usageCount}x</Text>
 		</View>

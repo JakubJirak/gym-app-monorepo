@@ -4,6 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, FlatList, Text, View } from "react-native";
 import ComponentHeader from "@/components/component-header";
+import type { PopoverAnchor } from "@/components/popover-menu";
 import StatsCalendar from "@/components/stats/calendar";
 import Training from "@/components/trainings/training";
 import TrainingActions, { type ActionWorkout } from "@/components/trainings/training-actions";
@@ -18,7 +19,7 @@ export default function CalendarSite() {
 	const [currentDate, setCurrentDate] = useState(initialDate);
 	const [selectedWorkout, setSelectedWorkout] = useState<ActionWorkout | null>(null);
 	const [menuVisible, setMenuVisible] = useState(false);
-	const [menuPosition, setMenuPosition] = useState({ x: 0, y: 0 });
+	const [menuAnchor, setMenuAnchor] = useState<PopoverAnchor>({ top: 0, bottom: 0 });
 	const workouts = useQuery(api.workouts.getUserWorkoutSummaries, isFocused ? {} : "skip");
 	const workoutDates = useMemo(
 		() => [...new Set(workouts?.map((workout) => workout.workoutDate) ?? [])],
@@ -63,24 +64,34 @@ export default function CalendarSite() {
 						filter={item.filter}
 						id={item._id}
 						note={item.name}
-						onLongPress={(position) => {
+						onLongPress={(anchor) => {
 							setSelectedWorkout({
 								_id: item._id,
 								name: item.name,
 								workoutDate: item.workoutDate,
 								filterId: item.filter?._id,
+								isShared: item.isShared,
 							});
-							setMenuPosition(position);
+							setMenuAnchor(anchor);
 							setMenuVisible(true);
 						}}
 					/>
 				)}
 			/>
 			<TrainingActions
-				menuPosition={menuPosition}
+				anchor={menuAnchor}
 				menuVisible={menuVisible}
 				onClose={closeMenu}
-				workout={selectedWorkout}
+				scope="calendar"
+				workout={
+					selectedWorkout && {
+						...selectedWorkout,
+						// Live sharing state, so the share sheet updates while it is open.
+						isShared:
+							workouts?.find((item) => item._id === selectedWorkout._id)?.isShared ??
+							selectedWorkout.isShared,
+					}
+				}
 			/>
 		</View>
 	);

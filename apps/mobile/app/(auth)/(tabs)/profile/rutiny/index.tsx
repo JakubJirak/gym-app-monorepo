@@ -4,6 +4,7 @@ import { Plus } from "lucide-react-native";
 import { useState } from "react";
 import { ActivityIndicator, FlatList, Text, TouchableOpacity, View } from "react-native";
 import ComponentHeader from "@/components/component-header";
+import type { PopoverAnchor } from "@/components/popover-menu";
 import AddRoutine from "@/components/routine/add-routine";
 import Routine from "@/components/routine/routine";
 import RoutineActions, { type ActionRoutine } from "@/components/routine/routine-actions";
@@ -15,7 +16,7 @@ export default function Rutiny() {
 	const rutiny = useQuery(api.routines.getMobileRoutineSummaries);
 	const [selectedRoutine, setSelectedRoutine] = useState<ActionRoutine | null>(null);
 	const [menuVisible, setMenuVisible] = useState(false);
-	const [menuPosition, setMenuPosition] = useState({ x: 0, y: 0 });
+	const [menuAnchor, setMenuAnchor] = useState<PopoverAnchor>({ top: 0, bottom: 0 });
 
 	const openAddRutinaModal = () => {
 		TrueSheet.present(NAMES.sheets.addRoutine);
@@ -52,9 +53,9 @@ export default function Rutiny() {
 						filterName={item.filter?.name}
 						id={item._id}
 						name={item.name}
-						onLongPress={(position) => {
+						onLongPress={(anchor) => {
 							setSelectedRoutine(item);
-							setMenuPosition(position);
+							setMenuAnchor(anchor);
 							setMenuVisible(true);
 						}}
 					/>
@@ -70,7 +71,7 @@ export default function Rutiny() {
 
 			<AddRoutine />
 			<RoutineActions
-				menuPosition={menuPosition}
+				anchor={menuAnchor}
 				menuVisible={menuVisible}
 				onClose={() => setMenuVisible(false)}
 				routine={selectedRoutine}

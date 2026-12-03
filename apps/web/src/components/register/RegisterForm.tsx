@@ -174,11 +174,17 @@ export function RegisterForm({ className, ...props }: React.ComponentProps<"div"
 										</Button>
 										<p className="text-center text-muted-foreground text-xs">
 											Vytvořením účtu souhlasíte s{" "}
-											<Link className="underline underline-offset-4" to="/podminky-uziti">
+											<Link
+												className="underline underline-offset-4"
+												to="/podminky-uziti"
+											>
 												podmínkami užití
 											</Link>{" "}
 											a berete na vědomí{" "}
-											<Link className="underline underline-offset-4" to="/ochrana-osobnich-udaju">
+											<Link
+												className="underline underline-offset-4"
+												to="/ochrana-osobnich-udaju"
+											>
 												zásady ochrany osobních údajů
 											</Link>
 											.

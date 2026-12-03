@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { type MutationCtx, mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
@@ -28,7 +28,7 @@ export const getUserRoutineSummaries = query({
 		})
 	),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}
@@ -81,7 +81,7 @@ export const getRoutineDetail = query({
 		v.null()
 	),
 	handler: async (ctx, { routineId }) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return null;
 		}
@@ -151,7 +151,7 @@ export const getMobileRoutineSummaries = query({
 		})
 	),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}
@@ -436,6 +436,7 @@ export const createWorkoutFromRoutine = mutation({
 			workoutDate: args.workoutDate,
 			filterId: routine.filterId,
 			isShared: false,
+			routineId: args.routineId,
 		});
 
 		// Get all routine exercises
@@ -457,5 +458,185 @@ export const createWorkoutFromRoutine = mutation({
 		}
 
 		return { workoutId };
+	},
+});
+
+/** Routines for the home screen quick start: all of them except those the user hid. */
+export const getHomeRoutines = query({
+	args: {},
+	returns: v.array(
+		v.object({
+			_id: v.id("routines"),
+			name: v.string(),
+			weekdays: v.array(v.number()),
+			filter: v.union(v.object({ name: v.string(), color: v.string() }), v.null()),
+		})
+	),
+	handler: async (ctx) => {
+		const user = await authComponent.safeGetAuthUser(ctx);
+		if (!user) {
+			return [];
+		}
+		const routines = (
+			await ctx.db
+				.query("routines")
+				.withIndex("by_userId", (q) => q.eq("userId", user._id))
+				.collect()
+		).filter((routine) => !routine.hideFromHome);
+
+		const filterIds = [...new Set(routines.map((routine) => routine.filterId))];
+		const filters = await Promise.all(filterIds.map((filterId) => ctx.db.get(filterId)));
+		const filtersById = new Map(
+			filters
+				.filter((filter): filter is NonNullable<typeof filter> => filter !== null)
+				.map((filter) => [filter._id, filter])
+		);
+
+		return routines.map((routine) => {
+			const filter = filtersById.get(routine.filterId);
+			return {
+				_id: routine._id,
+				name: routine.name,
+				weekdays: routine.weekdays ?? [],
+				filter: filter ? { name: filter.name, color: filter.color } : null,
+			};
+		});
+	},
+});
+
+/** Sets the weekdays (ISO 1–7) the routine is usually trained on. */
+export const setRoutineWeekdays = mutation({
+	args: {
+		routineId: v.id("routines"),
+		weekdays: v.array(v.number()),
+	},
+	returns: v.null(),
+	handler: async (ctx, { routineId, weekdays }) => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			throw new Error("Unauthorized");
+		}
+		await rateLimiter.limit(ctx, "updateRoutine", { key: user._id, throws: true });
+
+		const routine = await ctx.db.get(routineId);
+		if (!routine || routine.userId !== user._id) {
+			throw new Error("Unauthorized");
+		}
+		if (weekdays.some((day) => !Number.isInteger(day) || day < 1 || day > 7)) {
+			throw new ConvexError("Neplatný den v týdnu");
+		}
+
+		await ctx.db.patch(routineId, { weekdays: [...new Set(weekdays)].sort((a, b) => a - b) });
+		return null;
+	},
+});
+
+/** Shows / hides the routine in the home screen quick start (shown by default). */
+export const setRoutineShowOnHome = mutation({
+	args: {
+		routineId: v.id("routines"),
+		show: v.boolean(),
+	},
+	returns: v.null(),
+	handler: async (ctx, { routineId, show }) => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			throw new Error("Unauthorized");
+		}
+		await rateLimiter.limit(ctx, "updateRoutine", { key: user._id, throws: true });
+
+		const routine = await ctx.db.get(routineId);
+		if (!routine || routine.userId !== user._id) {
+			throw new Error("Unauthorized");
+		}
+		await ctx.db.patch(routineId, { hideFromHome: !show });
+		return null;
+	},
+});
+
+/** Exercises of a training in order, as routine exercises (exercise + note). */
+async function getWorkoutExercisesForRoutine(ctx: MutationCtx, workoutId: Id<"workouts">) {
+	const workoutExercises = await ctx.db
+		.query("workoutExercises")
+		.withIndex("by_workoutId", (q) => q.eq("workoutId", workoutId))
+		.collect();
+	return workoutExercises
+		.sort((a, b) => a.order - b.order)
+		.map((item, index) => ({ exerciseId: item.exerciseId, note: item.note, order: index }));
+}
+
+/** New routine with the exercises of a training; the training is then linked to it. */
+export const createRoutineFromWorkout = mutation({
+	args: {
+		workoutId: v.id("workouts"),
+		name: v.string(),
+		filterId: v.id("filters"),
+	},
+	returns: v.object({ routineId: v.id("routines") }),
+	handler: async (ctx, args) => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			throw new Error("Unauthorized");
+		}
+		const userId = user._id;
+		await rateLimiter.limit(ctx, "createRoutineFromWorkout", { key: userId, throws: true });
+
+		const name = args.name.trim();
+		if (name === "") {
+			throw new ConvexError("Zadejte název rutiny");
+		}
+		assertName(name, "Název rutiny");
+		await assertOwnedFilter(ctx, args.filterId, userId);
+
+		const workout = await ctx.db.get(args.workoutId);
+		if (!workout || workout.userId !== userId) {
+			throw new Error("Unauthorized");
+		}
+
+		const routineId = await ctx.db.insert("routines", { name, filterId: args.filterId, userId });
+		for (const exercise of await getWorkoutExercisesForRoutine(ctx, args.workoutId)) {
+			await ctx.db.insert("routinesExercises", { routineId, ...exercise });
+		}
+		await ctx.db.patch(args.workoutId, { routineId });
+
+		return { routineId };
+	},
+});
+
+/**
+ * Replaces the exercises of the training's routine with the exercises of the training (same order,
+ * notes from the training). Name, category and weekdays of the routine stay.
+ */
+export const updateRoutineFromWorkout = mutation({
+	args: { workoutId: v.id("workouts") },
+	returns: v.null(),
+	handler: async (ctx, { workoutId }) => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			throw new Error("Unauthorized");
+		}
+		const userId = user._id;
+		await rateLimiter.limit(ctx, "updateRoutineFromWorkout", { key: userId, throws: true });
+
+		const workout = await ctx.db.get(workoutId);
+		if (!workout || workout.userId !== userId) {
+			throw new Error("Unauthorized");
+		}
+		const routine = workout.routineId ? await ctx.db.get(workout.routineId) : null;
+		if (!routine || routine.userId !== userId) {
+			throw new ConvexError("Rutina tohoto tréninku už neexistuje");
+		}
+
+		const current = await ctx.db
+			.query("routinesExercises")
+			.withIndex("by_routineId", (q) => q.eq("routineId", routine._id))
+			.collect();
+		for (const item of current) {
+			await ctx.db.delete(item._id);
+		}
+		for (const exercise of await getWorkoutExercisesForRoutine(ctx, workoutId)) {
+			await ctx.db.insert("routinesExercises", { routineId: routine._id, ...exercise });
+		}
+		return null;
 	},
 });

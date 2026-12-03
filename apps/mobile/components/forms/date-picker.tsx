@@ -5,7 +5,14 @@ import { Platform, Pressable, Text, View } from "react-native";
 import { COLORS } from "@/constants/COLORS";
 import { formatDate } from "@/src/utils/date-utils";
 
-export default function DatePicker({ date, setDate }: { date: Date; setDate: (date: Date) => void }) {
+type DatePickerProps = {
+	date: Date;
+	setDate: (date: Date) => void;
+	/** Latest selectable date (e.g. today, to disallow future dates). */
+	maximumDate?: Date;
+};
+
+export default function DatePicker({ date, setDate, maximumDate }: DatePickerProps) {
 	const [show, setShow] = useState(false);
 
 	// biome-ignore lint/correctness/noUnusedFunctionParameters: needed for DateTimePickerEvent, no logic needed
@@ -33,6 +40,7 @@ export default function DatePicker({ date, setDate }: { date: Date; setDate: (da
 				<DateTimePicker
 					className="bg-darker"
 					display="default"
+					maximumDate={maximumDate}
 					mode="date"
 					onChange={onChange}
 					value={date}

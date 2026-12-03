@@ -37,11 +37,7 @@ export default function StatsOverview() {
 			<ComponentHeader fallbackRoute="/(auth)/(tabs)/stats" text="Přehled statistik" />
 			<ScrollView showsVerticalScrollIndicator={false}>
 				<View className="gap-6 pb-8">
-					<View>
-						<View className="my-4 flex-row items-center gap-3">
-							<ChartColumnIncreasing color={COLORS.accent} size={24} />
-							<Text className="font-bold text-text text-xl">Celkové statistiky</Text>
-						</View>
+					<View className="mt-4">
 						<Statistics stats={overview.overall} />
 					</View>
 

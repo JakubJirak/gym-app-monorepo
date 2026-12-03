@@ -67,7 +67,7 @@ export const getStatsOverview = query({
 		}),
 	}),
 	handler: async (ctx, { calendarStartDate, calendarEndDate }) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return {
 				overall: { workoutCount: 0, setCount: 0, repCount: 0, volumeKg: 0 },
@@ -199,7 +199,7 @@ export const getOverallStats = query({
 		volumeKg: v.number(),
 	}),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return {
 				workoutCount: 0,
@@ -250,7 +250,7 @@ export const getMuscleGroupStats = query({
 		})
 	),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}
@@ -332,7 +332,7 @@ export const getExerciseHistory = query({
 		),
 	}),
 	handler: async (ctx, args) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return { entries: [], chart: [] };
 		}
@@ -482,7 +482,7 @@ export const getExerciseHistoryDetails = query({
 		),
 	}),
 	handler: async (ctx, args) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return { exerciseName: "", entries: [], chart: [] };
 		}

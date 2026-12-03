@@ -11,7 +11,7 @@ import ExportData from "@/components/profil/ExportData";
 import UserAccInfo from "@/components/profil/UserAccInfo";
 import UserDescription from "@/components/profil/UserDescription";
 import UserSetGoals from "@/components/profil/UserSetGoals";
-import UserWeightInput from "@/components/profil/UserWeightInput";
+import UserWeightLink from "@/components/profil/UserWeightLink";
 import { Separator } from "@/components/ui/separator";
 import { api } from "../../../../../../packages/convex/convex/_generated/api";
 
@@ -60,7 +60,7 @@ function ProfileContent() {
 			<Separator />
 			<UserDescription description={profile.description} />
 			<Separator />
-			<UserWeightInput weightData={profile.weight} />
+			<UserWeightLink weight={profile.weight?.value ?? null} />
 			<Separator />
 			<UserSetGoals goals={profile.goals} />
 			<Separator />

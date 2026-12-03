@@ -28,23 +28,23 @@ function PrivacyPolicy() {
 	return (
 		<LegalLayout effectiveDate={EFFECTIVE_DATE} title="Zásady ochrany osobních údajů">
 			<p>
-				Tyto zásady popisují, jaké osobní údaje zpracovává webová a mobilní aplikace Gym Tracker
-				(dále jen „aplikace“), proč je zpracovává a jaká máte práva. Zpracování probíhá v souladu s
-				nařízením (EU) 2016/679 (GDPR) a zákonem č. 110/2019 Sb., o zpracování osobních údajů.
+				Tyto zásady popisují, jaké osobní údaje zpracovává webová a mobilní aplikace Gym Tracker (dále
+				jen „aplikace“), proč je zpracovává a jaká máte práva. Zpracování probíhá v souladu s nařízením
+				(EU) 2016/679 (GDPR) a zákonem č. 110/2019 Sb., o zpracování osobních údajů.
 			</p>
 
 			<LegalSection heading="1. Správce osobních údajů">
 				<p>
-					Správcem osobních údajů je {OPERATOR_NAME}, fyzická osoba, kontaktní e-mail: {mail}. Na tento
-					e-mail můžete posílat veškeré dotazy a žádosti týkající se vašich osobních údajů.
+					Správcem osobních údajů je {OPERATOR_NAME}, fyzická osoba, kontaktní e-mail: {mail}. Na
+					tento e-mail můžete posílat veškeré dotazy a žádosti týkající se vašich osobních údajů.
 				</p>
 			</LegalSection>
 
 			<LegalSection heading="2. Jaké údaje zpracováváme">
 				<LegalList>
 					<li>
-						<strong>Údaje o účtu</strong>: jméno, e-mailová adresa a heslo (ukládá se pouze
-						v zahashované podobě, nikdy v čitelné formě), datum vytvoření účtu.
+						<strong>Údaje o účtu</strong>: jméno, e-mailová adresa a heslo (ukládá se pouze v
+						zahashované podobě, nikdy v čitelné formě), datum vytvoření účtu.
 					</li>
 					<li>
 						<strong>Tréninková data</strong>: tréninky, jejich názvy a data, cviky, série,
@@ -55,13 +55,14 @@ function PrivacyPolicy() {
 						mrtvý tah) a popis profilu. Vyplnění těchto údajů je dobrovolné.
 					</li>
 					<li>
-						<strong>Technické údaje</strong>: IP adresa a identifikace prohlížeče či zařízení (user
-						agent) uložené k přihlašovací relaci, přihlašovací tokeny a technické záznamy serveru.
+						<strong>Technické údaje</strong>: IP adresa a identifikace prohlížeče či zařízení
+						(user agent) uložené k přihlašovací relaci, přihlašovací tokeny a technické záznamy
+						serveru.
 					</li>
 				</LegalList>
 				<p>
-					Posíláme vám pouze e-maily nezbytné pro správu účtu (odkaz pro změnu hesla, ověření
-					a změnu e-mailu, upozornění na změnu hesla), žádné marketingové e-maily.
+					Posíláme vám pouze e-maily nezbytné pro správu účtu (odkaz pro změnu hesla, ověření a
+					změnu e-mailu, upozornění na změnu hesla), žádné marketingové e-maily.
 				</p>
 				<p>
 					Nepoužíváme žádné analytické, reklamní ani sledovací nástroje a vaše údaje neprodáváme ani
@@ -72,9 +73,9 @@ function PrivacyPolicy() {
 			<LegalSection heading="3. Účel a právní základ zpracování">
 				<LegalList>
 					<li>
-						<strong>Poskytování aplikace</strong> (vytvoření a správa účtu, ukládání a synchronizace
-						tréninků mezi webem a mobilní aplikací, statistiky): plnění smlouvy, tj. podmínek užití
-						(čl. 6 odst. 1 písm. b GDPR).
+						<strong>Poskytování aplikace</strong> (vytvoření a správa účtu, ukládání a
+						synchronizace tréninků mezi webem a mobilní aplikací, statistiky): plnění smlouvy,
+						tj. podmínek užití (čl. 6 odst. 1 písm. b GDPR).
 					</li>
 					<li>
 						<strong>Zabezpečení a ochrana před zneužitím</strong> (správa přihlašovacích relací,
@@ -82,10 +83,10 @@ function PrivacyPolicy() {
 						aplikace (čl. 6 odst. 1 písm. f GDPR).
 					</li>
 					<li>
-						<strong>Tělesná hmotnost</strong>: tento údaj může být považován za údaj o zdravotním
-						stavu. Zpracováváme ho pouze tehdy, když ho sami zadáte, a to na základě vašeho
-						výslovného souhlasu (čl. 9 odst. 2 písm. a GDPR). Souhlas můžete kdykoli odvolat
-						smazáním údaje z profilu nebo žádostí na {mail}.
+						<strong>Tělesná hmotnost</strong>: tento údaj může být považován za údaj o
+						zdravotním stavu. Zpracováváme ho pouze tehdy, když ho sami zadáte, a to na základě
+						vašeho výslovného souhlasu (čl. 9 odst. 2 písm. a GDPR). Souhlas můžete kdykoli
+						odvolat smazáním údaje z profilu nebo žádostí na {mail}.
 					</li>
 					<li>
 						<strong>Komunikace s vámi</strong> (odpovědi na dotazy a žádosti): oprávněný zájem
@@ -96,15 +97,19 @@ function PrivacyPolicy() {
 
 			<LegalSection heading="4. Sdílení tréninků">
 				<p>
-					Pokud se rozhodnete trénink sdílet, vytvoří se veřejný odkaz. Kdokoli s tímto odkazem (i bez
-					přihlášení) uvidí obsah tréninku, tedy datum, kategorii, cviky, série (váhu a počet
-					opakování) a poznámky k cvikům, a také vaše jméno jako autora. Váš e-mail ani jiné tréninky
-					se nezobrazují. Sdílení je zcela dobrovolné a v aplikaci ho můžete kdykoli vypnout.
+					Pokud se rozhodnete trénink sdílet, vytvoří se veřejný odkaz. Kdokoli s tímto odkazem (i
+					bez přihlášení) uvidí obsah tréninku, tedy datum, kategorii, cviky, série (váhu a počet
+					opakování) a poznámky k cvikům, a také vaše jméno jako autora. Váš e-mail ani jiné
+					tréninky se nezobrazují. Sdílení je zcela dobrovolné a v aplikaci ho můžete kdykoli
+					vypnout.
 				</p>
 			</LegalSection>
 
 			<LegalSection heading="5. Příjemci a zpracovatelé">
-				<p>Vaše údaje zpřístupňujeme pouze těmto zpracovatelům, kteří nám pomáhají aplikaci provozovat:</p>
+				<p>
+					Vaše údaje zpřístupňujeme pouze těmto zpracovatelům, kteří nám pomáhají aplikaci
+					provozovat:
+				</p>
 				<LegalList>
 					<li>
 						<strong>Convex, Inc.</strong> (USA): databáze a backend aplikace. Data jsou uložena
@@ -114,15 +119,16 @@ function PrivacyPolicy() {
 						<strong>Vlastní server provozovatele</strong>: provoz webové aplikace.
 					</li>
 					<li>
-						<strong>Resend, Inc.</strong> (USA): odesílání e-mailů souvisejících s účtem (změna hesla,
-						ověření a změna e-mailu). Zpracovává vaši e-mailovou adresu, jméno a obsah e-mailu.
+						<strong>Resend, Inc.</strong> (USA): odesílání e-mailů souvisejících s účtem (změna
+						hesla, ověření a změna e-mailu). Zpracovává vaši e-mailovou adresu, jméno a obsah
+						e-mailu.
 					</li>
 				</LegalList>
 				<p>
-					Protože jsou data ukládána a e-maily odesílány v USA, dochází k předání osobních údajů do třetí země. Předání
-					probíhá na základě odpovídajících záruk podle kapitoly V GDPR, zejména standardních
-					smluvních doložek schválených Evropskou komisí, případně rámce EU-US Data Privacy
-					Framework, pokud se na zpracovatele vztahuje.
+					Protože jsou data ukládána a e-maily odesílány v USA, dochází k předání osobních údajů do
+					třetí země. Předání probíhá na základě odpovídajících záruk podle kapitoly V GDPR, zejména
+					standardních smluvních doložek schválených Evropskou komisí, případně rámce EU-US Data
+					Privacy Framework, pokud se na zpracovatele vztahuje.
 				</p>
 				<p>
 					Jinak údaje třetím osobám nepředáváme, pokud nám to neukládá zákon (např. na žádost orgánů
@@ -134,18 +140,19 @@ function PrivacyPolicy() {
 				<LegalList>
 					<li>
 						Údaje o účtu, tréninková data a údaje v profilu uchováváme po dobu existence vašeho
-						účtu. Účet můžete kdykoli smazat v profilu webové aplikace, data se tím okamžitě
-						odstraní. Ze záloh zmizí nejpozději do 30 dnů.
+						účtu. Účet můžete kdykoli smazat v profilu webové aplikace nebo v mobilní aplikaci
+						(Profil → Účet a soukromí), data se tím okamžitě odstraní. Ze záloh zmizí nejpozději
+						do 30 dnů.
 					</li>
 					<li>
-						Přihlašovací relace a s nimi spojená IP adresa a user agent se mažou nejpozději den po
-						vypršení relace. Relace vyprší po 7 dnech, kdy aplikaci nepoužíváte.
+						Přihlašovací relace a s nimi spojená IP adresa a user agent se mažou nejpozději den
+						po vypršení relace. Relace vyprší po 7 dnech, kdy aplikaci nepoužíváte.
 					</li>
 					<li>
-						Odeslané e-maily (adresa příjemce a obsah e-mailu) uchováváme 7 dní, poté se automaticky
-						mažou. To platí i po smazání účtu, takže e-maily odeslané těsně před smazáním mohou
-						být uloženy ještě nejvýše 7 dní. Odkazy v nich (změna hesla, ověření e-mailu) přestávají
-						platit po 1 hodině.
+						Odeslané e-maily (adresa příjemce a obsah e-mailu) uchováváme 7 dní, poté se
+						automaticky mažou. To platí i po smazání účtu, takže e-maily odeslané těsně před
+						smazáním mohou být uloženy ještě nejvýše 7 dní. Odkazy v nich (změna hesla, ověření
+						e-mailu) přestávají platit po 1 hodině.
 					</li>
 					<li>
 						Kvůli ochraně před zneužitím evidujeme počet nedávných požadavků (např. odeslaných
@@ -170,9 +177,7 @@ function PrivacyPolicy() {
 						<strong>ui-theme</strong>: pamatuje si zvolený vzhled (světlý / tmavý režim).
 					</li>
 				</LegalList>
-				<p>
-					Mobilní aplikace ukládá přihlašovací token v zabezpečeném úložišti vašeho zařízení.
-				</p>
+				<p>Mobilní aplikace ukládá přihlašovací token v zabezpečeném úložišti vašeho zařízení.</p>
 			</LegalSection>
 
 			<LegalSection heading="8. Vaše práva">
@@ -183,16 +188,21 @@ function PrivacyPolicy() {
 					<li>na výmaz údajů (včetně zrušení celého účtu),</li>
 					<li>na omezení zpracování,</li>
 					<li>
-						na přenositelnost údajů: kopii všech svých dat ve formátu JSON si můžete kdykoli stáhnout
-						v profilu webové aplikace (tlačítko „Stáhnout moje data“),
+						na přenositelnost údajů: kopii všech svých dat ve formátu JSON si můžete kdykoli
+						stáhnout v profilu webové aplikace nebo v mobilní aplikaci (tlačítko „Stáhnout moje
+						data“),
 					</li>
 					<li>vznést námitku proti zpracování založenému na oprávněném zájmu,</li>
-					<li>kdykoli odvolat udělený souhlas, aniž by tím byla dotčena zákonnost předchozího zpracování.</li>
+					<li>
+						kdykoli odvolat udělený souhlas, aniž by tím byla dotčena zákonnost předchozího
+						zpracování.
+					</li>
 				</LegalList>
 				<p>
 					Svá práva můžete uplatnit e-mailem na {mail}. Na žádost odpovíme bez zbytečného odkladu,
-					nejpozději do jednoho měsíce. Svůj účet včetně všech dat můžete také sami smazat
-					v profilu webové aplikace a své jméno a údaje v profilu přímo v aplikaci upravit.
+					nejpozději do jednoho měsíce. Svůj účet včetně všech dat můžete také sami smazat a své
+					jméno, e-mail a údaje v profilu upravit přímo v aplikaci, na webu v profilu a v mobilní
+					aplikaci v sekci Profil → Účet a soukromí.
 				</p>
 				<p>
 					Pokud se domníváte, že zpracování vašich údajů porušuje právní předpisy, máte právo podat
@@ -219,8 +229,8 @@ function PrivacyPolicy() {
 
 			<LegalSection heading="10. Věk uživatelů">
 				<p>
-					Aplikace je určena osobám starším 15 let. Mladší osoby ji mohou používat pouze se souhlasem
-					zákonného zástupce.
+					Aplikace je určena osobám starším 15 let. Mladší osoby ji mohou používat pouze se
+					souhlasem zákonného zástupce.
 				</p>
 			</LegalSection>
 

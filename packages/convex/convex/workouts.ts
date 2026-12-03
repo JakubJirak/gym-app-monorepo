@@ -1,5 +1,5 @@
 import { paginationOptsValidator } from "convex/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { type MutationCtx, mutation, query } from "./_generated/server";
 import { authComponent } from "./auth";
@@ -27,6 +27,7 @@ export const getUserWorkoutSummaries = query({
 			_id: v.id("workouts"),
 			name: v.string(),
 			workoutDate: v.string(),
+			isShared: v.boolean(),
 			filter: v.union(
 				v.object({
 					_id: v.id("filters"),
@@ -38,7 +39,7 @@ export const getUserWorkoutSummaries = query({
 		})
 	),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}
@@ -64,6 +65,7 @@ export const getUserWorkoutSummaries = query({
 				_id: workout._id,
 				name: workout.name,
 				workoutDate: workout.workoutDate,
+				isShared: workout.isShared,
 				filter: filter
 					? {
 							_id: filter._id,
@@ -82,7 +84,7 @@ export const getUserWorkoutPage = query({
 		filterId: v.optional(v.id("filters")),
 	},
 	handler: async (ctx, { paginationOpts, filterId }) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return {
 				page: [],
@@ -112,6 +114,7 @@ export const getUserWorkoutPage = query({
 				name: workout.name,
 				workoutDate: workout.workoutDate,
 				filterId: workout.filterId,
+				isShared: workout.isShared,
 			})),
 		};
 	},
@@ -124,7 +127,7 @@ export const getWorkoutDatesInRange = query({
 	},
 	returns: v.array(v.string()),
 	handler: async (ctx, { startDate, endDate }) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}
@@ -160,7 +163,7 @@ export const getWorkoutsByDate = query({
 		})
 	),
 	handler: async (ctx, { workoutDate }) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return [];
 		}
@@ -225,7 +228,7 @@ export const getCalendarData = query({
 		),
 	}),
 	handler: async (ctx, { startDate, endDate, selectedDate }) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return {
 				calendar: { startDate, endDate, workoutDates: [] },
@@ -319,7 +322,7 @@ export const getHomeOverview = query({
 			},
 		};
 
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return emptyOverview;
 		}
@@ -519,6 +522,8 @@ export const getWorkoutById = query({
 
 		// Načti filtr a cviky se sériemi, stejně jako v předchozím kódu
 		const filter = workout.filterId ? await ctx.db.get(workout.filterId) : null;
+		// Routine it was created from (may have been deleted since, or belong to nobody else)
+		const routine = workout.routineId ? await ctx.db.get(workout.routineId) : null;
 
 		const workoutExercises = await ctx.db
 			.query("workoutExercises")
@@ -583,6 +588,8 @@ export const getWorkoutById = query({
 			name: workout.name,
 			workoutDate: workout.workoutDate,
 			isShared: workout.isShared,
+			lockerNumber: workout.lockerNumber ?? null,
+			routine: routine && routine.userId === userId ? { _id: routine._id, name: routine.name } : null,
 			filter: filter
 				? {
 						_id: filter._id,
@@ -909,5 +916,35 @@ export const disableWorkoutSharing = mutation({
 		await ctx.db.patch(args.workoutId, {
 			isShared: false,
 		});
+	},
+});
+
+const LOCKER_NUMBER_REGEX = /^\d{1,3}$/;
+
+/** Sets (or with null / "" removes) the gym locker number of a training. Private: not in shared views. */
+export const setWorkoutLocker = mutation({
+	args: {
+		workoutId: v.id("workouts"),
+		lockerNumber: v.union(v.string(), v.null()),
+	},
+	returns: v.null(),
+	handler: async (ctx, { workoutId, lockerNumber }) => {
+		const user = await authComponent.getAuthUser(ctx);
+		if (!user) {
+			throw new Error("Unauthorized");
+		}
+		await rateLimiter.limit(ctx, "updateWorkout", { key: user._id, throws: true });
+
+		const workout = await ctx.db.get(workoutId);
+		if (!workout || workout.userId !== user._id) {
+			throw new Error("Unauthorized");
+		}
+
+		const value = lockerNumber?.trim() ?? "";
+		if (value !== "" && !LOCKER_NUMBER_REGEX.test(value)) {
+			throw new ConvexError("Číslo skříňky může mít 1 až 3 číslice");
+		}
+		await ctx.db.patch(workoutId, { lockerNumber: value === "" ? undefined : value });
+		return null;
 	},
 });

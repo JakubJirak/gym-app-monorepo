@@ -43,17 +43,20 @@ export default function Exercises() {
 			<ScrollView showsVerticalScrollIndicator={false}>
 				<View className="mx-2 mt-4 pb-20">
 					{groups.map((group) => (
-						<View className="mt-1 mb-2" key={group._id}>
+						<View className="mt-1 mb-5" key={group._id}>
 							<Text className="mb-2 font-semibold text-lg text-text">{group.name}</Text>
-							{group.exercises.map((exercise) => (
-								<Exercise
-									editable={exercise.editable}
-									key={exercise._id}
-									name={exercise.name}
-									onPress={() => openEditExercise(exercise)}
-									usageCount={exercise.usageCount}
-								/>
-							))}
+							<View className="overflow-hidden rounded-xl bg-secondary">
+								{group.exercises.map((exercise, index) => (
+									<Exercise
+										editable={exercise.editable}
+										isLast={index === group.exercises.length - 1}
+										key={exercise._id}
+										name={exercise.name}
+										onPress={() => openEditExercise(exercise)}
+										usageCount={exercise.usageCount}
+									/>
+								))}
+							</View>
 						</View>
 					))}
 				</View>

@@ -23,7 +23,7 @@ export const getPowerliftingStats = query({
 		deadliftPR: v.number(),
 	}),
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return { squatPR: 0, benchPR: 0, deadliftPR: 0 };
 		}

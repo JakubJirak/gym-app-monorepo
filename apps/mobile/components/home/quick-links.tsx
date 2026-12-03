@@ -6,7 +6,7 @@ import { COLORS } from "@/constants/COLORS";
 
 const quickLinks = [
 	{
-		title: "Váhy a cíle",
+		title: "Powerlifting cíle",
 		icon: () => <Ionicons color={COLORS.accent} name="trophy-outline" size={28} />,
 		href: "/(auth)/(tabs)/profile/goals",
 	},

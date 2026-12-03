@@ -1,0 +1,58 @@
+{
+  "version": "1.4",
+  "releasedAt": "2026-12-03",
+  "apkUrl": "https://github.com/JakubJirak/gym-app-monorepo/releases/download/v1.4.0/gym-tracker-1.4.0.apk",
+  "published": true,
+  "sections": [
+    {
+      "title": "Hlavní novinky",
+      "items": [
+        "Rychlý trénink na domovské obrazovce: trénink podle rutiny založíte jedním klepnutím, rutiny naplánované na dnešek jsou nahoře",
+        "Tělesná váha: historie s grafem, týdenní průměry a připomínka, když si dnes váhu ještě nezapíšete",
+        "Rutina z tréninku: z tréninku vytvoříte novou rutinu, nebo aktualizujete tu, ze které vznikl",
+        "Číslo skříňky u tréninku"
+      ]
+    },
+    {
+      "title": "Trénink",
+      "items": [
+        "Nová série se předvyplní podle poslední série nebo minulého tréninku, opakování upravíte tlačítky − / +",
+        "Klepnutím na název cviku uvidíte minulé výsledky, podržením jeho statistiky",
+        "Osobní rekordy cviku (nejvyšší váha a nejvíc opakování) v historii cviku",
+        "Podržením tréninku v seznamu ho upravíte, nasdílíte nebo smažete",
+        "Sdílení tréninku odkaz rovnou zkopíruje"
+      ]
+    },
+    {
+      "title": "Účet a soukromí",
+      "items": [
+        "Ověření e-mailu, změna jména, e-mailu a hesla přímo v aplikaci",
+        "Export vlastních dat a smazání účtu",
+        "Popis profilu můžete nechat prázdný"
+      ]
+    },
+    {
+      "title": "Vzhled",
+      "items": [
+        "Nový vzhled profilu, statistik, menu a seznamů",
+        "Nové tipy na domovské obrazovce"
+      ]
+    },
+    {
+      "title": "Opravy",
+      "items": [
+        "Tlačítko „Přidat sérii“ občas nereagovalo",
+        "Text na tlačítkách se občas zkrátil (např. „Vytvořit trénink“)",
+        "Dlouhé názvy cviků přetékaly přes označení svalové partie"
+      ]
+    },
+    {
+      "title": "Webová aplikace",
+      "items": [
+        "Úprava aplikace pro verifikaci účtu a změnu osobních údajů",
+        "Historie tělesné váhy, export dat a smazání účtu",
+        "Podmínky užití a zásady ochrany osobních údajů"
+      ]
+    }
+  ]
+}

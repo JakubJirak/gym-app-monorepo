@@ -1,3 +1,4 @@
+import { expo } from "@better-auth/expo";
 import { type AuthFunctions, createClient, type GenericCtx } from "@convex-dev/better-auth";
 import { convex } from "@convex-dev/better-auth/plugins";
 import { requireRunMutationCtx } from "@convex-dev/better-auth/utils";
@@ -95,21 +96,30 @@ export const createAuth = (ctx: GenericCtx<DataModel>, { optionsOnly } = { optio
 				// Never enable `updateEmailWithoutVerification`: the new address must always be verified.
 				// Verified accounts additionally have to approve the change from their current address.
 				sendChangeEmailConfirmation: async ({ user, newEmail, url }) => {
-					await requireRunMutationCtx(ctx).runMutation(internal.emails.sendChangeEmailConfirmation, {
-						to: user.email,
-						name: user.name,
-						newEmail,
-						url,
-						userId: user.id,
-					});
+					await requireRunMutationCtx(ctx).runMutation(
+						internal.emails.sendChangeEmailConfirmation,
+						{
+							to: user.email,
+							name: user.name,
+							newEmail,
+							url,
+							userId: user.id,
+						}
+					);
 				},
 			},
 		},
-		plugins: [convex({ authConfig })],
+		plugins: [
+			// The mobile app sends `expo-origin` instead of `Origin`; this maps it so Better Auth's
+			// origin check (CSRF protection) passes for authenticated requests from the app
+			// (update user, change email, delete account, ...). `gymappmobile://` is a trusted origin.
+			expo(),
+			convex({ authConfig }),
+		],
 	});
 };
 
 export const getCurrentUser = query({
 	args: {},
-	handler: async (ctx) => authComponent.getAuthUser(ctx),
+	handler: async (ctx) => authComponent.safeGetAuthUser(ctx),
 });

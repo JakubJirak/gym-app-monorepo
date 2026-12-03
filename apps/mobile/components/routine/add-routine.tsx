@@ -3,8 +3,9 @@ import { useMutation } from "convex/react";
 import { useRouter } from "expo-router";
 import { Plus } from "lucide-react-native";
 import { useRef, useState } from "react";
-import { Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Text, TextInput, View } from "react-native";
 import FilterDropdown from "@/components/forms/filters-dropdown";
+import PrimaryButton from "@/components/primary-button";
 import { COLORS } from "@/constants/COLORS";
 import { NAMES } from "@/constants/NAMES";
 import { api } from "../../../../packages/convex/convex/_generated/api";
@@ -51,17 +52,13 @@ export default function AddRoutine({ sheetName }: EditTrainingProps) {
 			detents={[0.65, 1]}
 			dimmedDetentIndex={0.1}
 			footer={
-				<TouchableOpacity
-					className="mx-4 mb-6 flex-row items-center justify-center rounded-2xl px-4 py-3"
+				<PrimaryButton
+					className="mx-4 mb-6"
 					disabled={disabled}
+					icon="add"
+					label="Přidat rutinu"
 					onPress={handleAddRoutine}
-					style={{
-						backgroundColor: disabled ? COLORS.disabled : COLORS.accent,
-					}}
-				>
-					<Plus color="white" size={28} />
-					<Text className="px-2 py-1 text-center font-bold text-lg text-text">Přidat rutinu</Text>
-				</TouchableOpacity>
+				/>
 			}
 			name={sheetId}
 			onDidPresent={handlePresent}

@@ -9,7 +9,7 @@ import { authComponent } from "./auth";
  * tables `user`, `session` and `account`, which Better Auth deletes itself).
  *
  * - owned directly via `userId`: workouts, exercises, filters, routines, userGoals,
- *   userWeights, userDescription
+ *   userWeights, userDescription, bodyWeights (index by_userId_date, deleted separately)
  * - owned through a parent: workoutExercises -> sets (via workouts),
  *   routinesExercises (via routines)
  *
@@ -20,13 +20,7 @@ import { authComponent } from "./auth";
 // are deleted in several scheduled runs.
 const BATCH_SIZE = 200;
 
-const DIRECT_TABLES = [
-	"exercises",
-	"filters",
-	"userGoals",
-	"userWeights",
-	"userDescription",
-] as const;
+const DIRECT_TABLES = ["exercises", "filters", "userGoals", "userWeights", "userDescription"] as const;
 
 async function deleteWorkoutsBatch(ctx: MutationCtx, userId: string, budget: number) {
 	let deleted = 0;
@@ -99,6 +93,18 @@ export const deleteAllUserData = internalMutation({
 			budget -= await deleteRoutinesBatch(ctx, userId, budget);
 		}
 
+		if (budget > 0) {
+			// bodyWeights has a compound index (userId, date), so it isn't in DIRECT_TABLES.
+			const entries = await ctx.db
+				.query("bodyWeights")
+				.withIndex("by_userId_date", (q) => q.eq("userId", userId))
+				.take(budget);
+			for (const entry of entries) {
+				await ctx.db.delete(entry._id);
+			}
+			budget -= entries.length;
+		}
+
 		for (const table of DIRECT_TABLES) {
 			if (budget <= 0) {
 				break;
@@ -134,48 +140,62 @@ const toIso = (timestamp: number) => new Date(timestamp).toISOString();
 export const exportMyData = query({
 	args: {},
 	handler: async (ctx) => {
-		const user = await authComponent.getAuthUser(ctx);
+		const user = await authComponent.safeGetAuthUser(ctx);
 		if (!user) {
 			return null;
 		}
 		const userId = user._id;
-		const [workouts, exercises, filters, routines, goals, weight, description, muscleGroups, sessions] =
-			await Promise.all([
-				ctx.db
-					.query("workouts")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.collect(),
-				ctx.db
-					.query("exercises")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.collect(),
-				ctx.db
-					.query("filters")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.collect(),
-				ctx.db
-					.query("routines")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.collect(),
-				ctx.db
-					.query("userGoals")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.first(),
-				ctx.db
-					.query("userWeights")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.first(),
-				ctx.db
-					.query("userDescription")
-					.withIndex("by_userId", (q) => q.eq("userId", userId))
-					.first(),
-				ctx.db.query("muscleGroups").collect(),
-				ctx.runQuery(components.betterAuth.adapter.findMany, {
-					model: "session",
-					where: [{ field: "userId", operator: "eq", value: userId }],
-					paginationOpts: { numItems: 1000, cursor: null },
-				}),
-			]);
+		const [
+			workouts,
+			exercises,
+			filters,
+			routines,
+			goals,
+			weight,
+			description,
+			muscleGroups,
+			sessions,
+			bodyWeightHistory,
+		] = await Promise.all([
+			ctx.db
+				.query("workouts")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.collect(),
+			ctx.db
+				.query("exercises")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.collect(),
+			ctx.db
+				.query("filters")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.collect(),
+			ctx.db
+				.query("routines")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.collect(),
+			ctx.db
+				.query("userGoals")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.first(),
+			ctx.db
+				.query("userWeights")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.first(),
+			ctx.db
+				.query("userDescription")
+				.withIndex("by_userId", (q) => q.eq("userId", userId))
+				.first(),
+			ctx.db.query("muscleGroups").collect(),
+			ctx.runQuery(components.betterAuth.adapter.findMany, {
+				model: "session",
+				where: [{ field: "userId", operator: "eq", value: userId }],
+				paginationOpts: { numItems: 1000, cursor: null },
+			}),
+			ctx.db
+				.query("bodyWeights")
+				.withIndex("by_userId_date", (q) => q.eq("userId", userId))
+				.collect(),
+		]);
 
 		// Workouts can also use the shared default exercises, so resolve names lazily.
 		const exerciseNames = new Map<string, string>(exercises.map((e) => [e._id, e.name]));
@@ -199,6 +219,7 @@ export const exportMyData = query({
 				name: workout.name || null,
 				category: filterNames.get(workout.filterId) ?? null,
 				isShared: workout.isShared,
+				lockerNumber: workout.lockerNumber ?? null,
 				createdAt: toIso(workout._creationTime),
 				exercises: await Promise.all(
 					workoutExercises
@@ -232,6 +253,8 @@ export const exportMyData = query({
 				id: routine._id,
 				name: routine.name,
 				category: filterNames.get(routine.filterId) ?? null,
+				weekdays: routine.weekdays ?? [],
+				showInQuickStart: !routine.hideFromHome,
 				exercises: await Promise.all(
 					routineExercises
 						.sort((a, b) => a.order - b.order)
@@ -260,6 +283,7 @@ export const exportMyData = query({
 				bodyWeightKg: weight?.weight ?? null,
 				goalsKg: goals ? { squat: goals.squat, bench: goals.bench, deadlift: goals.deadlift } : null,
 			},
+			bodyWeightHistory: bodyWeightHistory.map((entry) => ({ date: entry.date, weightKg: entry.weight })),
 			categories: filters.map((filter) => ({ id: filter._id, name: filter.name, color: filter.color })),
 			customExercises: exercises.map((exercise) => ({
 				id: exercise._id,
@@ -270,7 +294,7 @@ export const exportMyData = query({
 				workouts.sort((a, b) => b.workoutDate.localeCompare(a.workoutDate)).map(exportWorkout)
 			),
 			routines: await Promise.all(routines.map(exportRoutine)),
-			sessions: (sessions.page as Array<Record<string, unknown>>).map((session) => ({
+			sessions: (sessions.page as Record<string, unknown>[]).map((session) => ({
 				createdAt: toIso(session.createdAt as number),
 				expiresAt: toIso(session.expiresAt as number),
 				ipAddress: (session.ipAddress as string | null | undefined) ?? null,
