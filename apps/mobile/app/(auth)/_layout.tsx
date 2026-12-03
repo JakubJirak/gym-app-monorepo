@@ -8,6 +8,7 @@ export default function AuthLayout() {
 			<SafeAreaView className="bg-primary" />
 			<Stack
 				screenOptions={{
+					animation: "ios_from_right",
 					contentStyle: {
 						backgroundColor: COLORS.primary,
 					},

@@ -1,5 +1,4 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "convex/react";
 import { useRouter } from "expo-router";
 import type React from "react";
@@ -45,10 +44,9 @@ function Stat({
 }
 
 export default function Profile() {
-	const isFocused = useIsFocused();
 	const router = useRouter();
 
-	const overview = useQuery(api.profile.getMobileProfileOverview, isFocused ? {} : "skip");
+	const overview = useQuery(api.profile.getMobileProfileOverview, {});
 
 	if (overview === undefined) {
 		return (

@@ -1,9 +1,9 @@
 import { TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useIsFocused } from "@react-navigation/native";
 import { useQuery } from "convex/react";
-import { Plus } from "lucide-react-native";
+import { ChevronDown, Plus } from "lucide-react-native";
 import { useState } from "react";
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, LayoutAnimation, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import ComponentHeader from "@/components/component-header";
 import AddNewExerciseModal from "@/components/exercises/add-new-exercise";
 import EditExerciseModal from "@/components/exercises/edit-exercise";
@@ -17,6 +17,20 @@ export default function Exercises() {
 	const groups = useQuery(api.exercises.getExerciseCatalogWithUsage, isFocused ? {} : "skip");
 	type ExerciseItem = (typeof api.exercises.getExerciseCatalogWithUsage._returnType)[number]["exercises"][number];
 	const [selectedExercise, setSelectedExercise] = useState<ExerciseItem | null>(null);
+	const [openGroupIds, setOpenGroupIds] = useState<Set<string>>(() => new Set());
+
+	const toggleGroup = (groupId: string) => {
+		LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+		setOpenGroupIds((current) => {
+			const next = new Set(current);
+			if (next.has(groupId)) {
+				next.delete(groupId);
+			} else {
+				next.add(groupId);
+			}
+			return next;
+		});
+	};
 
 	const openEditExercise = (exercise: ExerciseItem) => {
 		setSelectedExercise(exercise);
@@ -42,23 +56,49 @@ export default function Exercises() {
 			</TouchableOpacity>
 			<ScrollView showsVerticalScrollIndicator={false}>
 				<View className="mx-2 mt-4 pb-20">
-					{groups.map((group) => (
-						<View className="mt-1 mb-5" key={group._id}>
-							<Text className="mb-2 font-semibold text-lg text-text">{group.name}</Text>
-							<View className="overflow-hidden rounded-xl bg-secondary">
-								{group.exercises.map((exercise, index) => (
-									<Exercise
-										editable={exercise.editable}
-										isLast={index === group.exercises.length - 1}
-										key={exercise._id}
-										name={exercise.name}
-										onPress={() => openEditExercise(exercise)}
-										usageCount={exercise.usageCount}
-									/>
-								))}
+					{groups.map((group) => {
+						const isOpen = openGroupIds.has(group._id);
+						return (
+							<View
+								className="mb-3 overflow-hidden rounded-xl bg-secondary"
+								key={group._id}
+							>
+								<TouchableOpacity
+									activeOpacity={0.7}
+									className="flex-row items-center px-4 py-4"
+									onPress={() => toggleGroup(group._id)}
+								>
+									<Text className="flex-1 font-semibold text-lg text-text">
+										{group.name}
+									</Text>
+									<Text className="mr-3 text-base text-muted">
+										{group.exercises.length}
+									</Text>
+									<View
+										style={{
+											transform: [{ rotate: isOpen ? "180deg" : "0deg" }],
+										}}
+									>
+										<ChevronDown color={COLORS.muted} size={20} />
+									</View>
+								</TouchableOpacity>
+								{isOpen ? (
+									<View className="border-primary border-t">
+										{group.exercises.map((exercise, index) => (
+											<Exercise
+												editable={exercise.editable}
+												isLast={index === group.exercises.length - 1}
+												key={exercise._id}
+												name={exercise.name}
+												onPress={() => openEditExercise(exercise)}
+												usageCount={exercise.usageCount}
+											/>
+										))}
+									</View>
+								) : null}
 							</View>
-						</View>
-					))}
+						);
+					})}
 				</View>
 			</ScrollView>
 

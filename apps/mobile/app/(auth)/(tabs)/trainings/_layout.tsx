@@ -5,6 +5,7 @@ export default function TrainingsLayout() {
 	return (
 		<Stack
 			screenOptions={{
+				animation: "ios_from_right",
 				headerShown: false,
 				contentStyle: {
 					backgroundColor: COLORS.primary,

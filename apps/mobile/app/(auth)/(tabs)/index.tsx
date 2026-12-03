@@ -14,7 +14,8 @@ import { toLocalISODateString } from "@/src/utils/date-utils";
 import { api } from "../../../../../packages/convex/convex/_generated/api";
 
 export default function Index() {
-	const isFocused = useIsFocused();
+	// Re-render on focus so the week range follows the current date.
+	useIsFocused();
 	const today = new Date();
 	const currentDay = today.getDay();
 	const mondayOffset = currentDay === 0 ? -6 : 1 - currentDay;
@@ -23,17 +24,12 @@ export default function Index() {
 	const sunday = new Date(monday);
 	sunday.setDate(monday.getDate() + 6);
 
-	const homeOverview = useQuery(
-		api.workouts.getHomeOverview,
-		isFocused
-			? {
-					weekStart: toLocalISODateString(monday),
-					weekEnd: toLocalISODateString(sunday),
-				}
-			: "skip"
-	);
-	const latestWeight = useQuery(api.bodyWeights.latest, isFocused ? {} : "skip");
-	const homeRoutines = useQuery(api.routines.getHomeRoutines, isFocused ? {} : "skip");
+	const homeOverview = useQuery(api.workouts.getHomeOverview, {
+		weekStart: toLocalISODateString(monday),
+		weekEnd: toLocalISODateString(sunday),
+	});
+	const latestWeight = useQuery(api.bodyWeights.latest);
+	const homeRoutines = useQuery(api.routines.getHomeRoutines);
 
 	if (homeOverview === undefined || latestWeight === undefined || homeRoutines === undefined) {
 		return (

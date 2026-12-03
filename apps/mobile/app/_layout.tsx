@@ -47,6 +47,7 @@ function StackLayout() {
 	return (
 		<Stack
 			screenOptions={{
+				animation: "ios_from_right",
 				contentStyle: { backgroundColor: COLORS.primary },
 			}}
 		>
